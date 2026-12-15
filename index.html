@@ -338,7 +338,7 @@ function alt(n){if(n[0]=='=')return n.slice(1);const w=n.split(' '),k=w.length-1
 const prf=w=>a=>{let s=0;for(const k in w)s+=w[k]*(a[k]??8);return s};
 const PR={K:prf(PRW.K),D:prf(PRW.D),O:prf(PRW.O),F:prf(PRW.F)};
 const ov=p=>Math.round(PR[p.pos](p.a));
-const eff=(p,pos)=>PR[pos](p.a)*(p.pos==pos?1:.8)*(.55+.45*p.cond/100)*(.95+.1*p.mor/100)*(.93+.07*Math.min(1,p.cw/10));
+const eff=(p,pos)=>PR[pos](p.a)*(p.pos==pos?1:.8)*(.55+.45*p.cond/100)*(.88+.2*p.mor/100)*(.93+.07*Math.min(1,p.cw/10));
 const val=p=>{const o=PR[p.pos](p.a);let v=.15*1.4**(o-6);v*=p.age<21?1.6:p.age<24?1.35:p.age<28?1.1:p.age<31?.85:p.age<33?.55:.3;if(p.age<24)v*=1+.08*Math.max(0,p.pa-o);return Math.max(.02,r2(v))};
 const mwage=(p,rp)=>Math.max(.01,r2(WB*1.38**(PR[p.pos](p.a)-6)*(.6+.5*rp/100)));
 const WB=.021;
@@ -441,7 +441,7 @@ function lines(ids,sl,st,home,ar){
   const sum=k=>g[k].sort((a,b)=>b-a).reduce((s,v,i)=>s+v*(WT[k][i]??.4),0),K=g.K[0]||2,Ds=sum('D'),Os=sum('O'),Fs=sum('F');
   let Def=1.5*K+Ds+.3*Os+aD,Mid=Os+.3*Ds+.25*Fs+aM,Att=Fs+.4*Os+.1*Ds+aA;
   if(g.D.length<4)Def*=.93;if(g.O.length<3)Mid*=.9;if(!g.F.length)Att*=.8;
-  if(home){Att*=1.26;Mid*=1.13;Def*=1.11}
+  if(home){Att*=1.4;Mid*=1.13;Def*=1.11}
   return{Def,Mid,Att,pas:n?pas/n:8,dy:n?dy/n:8,hA:nA?hA/nA:8,hD:nD?hD/nD:8,hav:nh?hav/nh:8,havD:nD?havD/nD:8,ort:no?ort/no:8,cal:n?cal/n:10,agr:n?agr/n:8,cik,st,fw};
 }
 function mods(L,ev){
@@ -457,7 +457,7 @@ function mods(L,ev){
   if(ev){const k=1-.08*(m.fat-1);m.Def*=k;m.Mid*=k;m.Att*=k}
   return m;
 }
-const BO=.052,BC=.0118,LS=.045;
+const BO=.058,BC=.0132,LS=.045;
 function rates(A,B,ev){
   const a=mods(A,ev),b=mods(B,ev);
   const opp=(i,X,o,O)=>{if(i.pr)o.Mid*=1-(1-clamp(.85+.015*(O.pas-8),.85,.98))*clamp(1+.06*(X.cal-11),.7,1.3);
@@ -465,7 +465,7 @@ function rates(A,B,ev){
     if(i.of){o.cnt*=clamp(1.07+.06*(O.hA-X.hD),.8,1.35);o.open*=.985}};
   opp(S2I(A.st),A,b,B);opp(S2I(B.st),B,a,A);
   const pa=.5+(a.Mid**2/(a.Mid**2+b.Mid**2)-.5)*.8;
-  const r=(x,y,pp,xL)=>{const q=x.Att/y.Def/.6,hz=clamp(1+.03*(xL.hA-11),.85,1.2);return{open:BO*(pp*2)**.8*q*x.open,cnt:BC*((1-pp)*2)*q*hz*x.cnt*y.oc,ls:LS*(pp*2)**.5*x.ls,poss:pp,fat:x.fat}};
+  const r=(x,y,pp,xL)=>{const q=(x.Att/y.Def/.6)**.78,hz=clamp(1+.03*(xL.hA-11),.85,1.2);return{open:BO*(pp*2)**.8*q*x.open,cnt:BC*((1-pp)*2)*q*hz*x.cnt*y.oc,ls:LS*(pp*2)**.5*x.ls,poss:pp,fat:x.fat}};
   return[r(a,b,pa,A),r(b,a,1-pa,B)];
 }
 const expG=(A,B)=>{const r=rates(A,B,true),g=x=>90*(x.open*.21+x.cnt*.27+x.ls*.04);return[g(r[0]),g(r[1])]};
@@ -635,7 +635,7 @@ function offside(M,s,say){const c=osAtt(M,s);if(!c.length)return;const x=wpick(c
 function chance(M,s,say,k){
   const o=1-s,on=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null);
   const pen=k==0&&R()<.034;
-  const W=k==2?{K:0,D:1,O:4,F:2}:k==3?{K:0,D:1.6,O:1.4,F:5}:k==1?{K:0,D:.3,O:2,F:6}:{K:0,D:.6,O:2,F:6};
+  const W=k==2?{K:0,D:1,O:4,F:2}:k==3?{K:0,D:2.8,O:1.6,F:3.6}:k==1?{K:0,D:.3,O:2.4,F:4.4}:{K:0,D:.8,O:2.4,F:4.2};
   const x=pen?[...on].filter(y=>y[1]!='K').sort((a,b)=>(G.P[b[0]].a.sog+G.P[b[0]].a.fin)-(G.P[a[0]].a.sog+G.P[a[0]].a.fin))[0]:wpick(on,x=>{const a=G.P[x[0]].a;return W[x[1]]*(k==2?a.uza:k==3?a.kaf:k==1?(a.fin+a.hiz)/2:a.fin)});if(!x)return;
   const sp=G.P[x[0]],kid=M.lu[o][0],kp=kid!=null?G.P[kid]:null,kal=kp?(k==1?(kp.a.kal+kp.a.cik)/2:kp.a.kal)*(kp.pos=='K'?1:.4):2,A=sp.a,su=(k==2?A.uza:k==3?.8*A.kaf+.2*A.guc:.7*A.fin+.3*A.sog)*(.6+.4*sp.cond/100);
   const dD=k==3?M.lu[o].filter((id,i)=>id!=null&&M.sl[o][i]=='D').map(id=>(G.P[id].a.kaf+G.P[id].a.guc)/2):[],hd=dD.length?dD.reduce((a,b)=>a+b,0)/dD.length:9;
@@ -698,7 +698,8 @@ function finish(M){
 }
 function step(M,say){
   M.min++;if(say)M.hls=[];
-  const L=[0,1].map(s=>lines(M.lu[s],M.sl[s],M.m[s],hm(M,s),M.ar&&M.ar[s])),Rt=rates(L[0],L[1]);
+  if(!M.fm){const g=()=>{let u=0;for(let i=0;i<6;i++)u+=R();return(u-3)/.707};M.fm=[1+.09*g(),1+.09*g()]}
+  const L=[0,1].map(s=>{const l=lines(M.lu[s],M.sl[s],M.m[s],hm(M,s),M.ar&&M.ar[s]);l.Att*=M.fm[s];l.Mid*=1+(M.fm[s]-1)*.4;l.Def*=M.fm[s];return l}),Rt=rates(L[0],L[1]);
   /* skor etkisi: önde olan geri çekilir, geride olan yüklenir */
   {const tf=.78+.44*M.min/90;for(const r of Rt){r.open*=tf;r.cnt*=tf}}
   if(M.min>=72&&M.g[0]==M.g[1])for(const r of Rt){r.open*=.7;r.cnt*=.7}
@@ -706,7 +707,7 @@ function step(M,say){
   for(let s=0;s<2;s++){const r=Rt[s];
     if(R()<r.open){const X=L[s],Y=L[1-s],hp=clamp(.30+.025*(X.ort-11)+.03*(X.hav-Y.havD)+(S2I(M.m[s]).p==3?.08:0),.12,.55);chance(M,s,say,R()<hp?3:0)}if(R()<r.cnt)chance(M,s,say,1);if(R()<r.ls)chance(M,s,say,2);
     const I=S2I(M.m[s]),J=S2I(M.m[1-s]);
-    if(R()<.02*(I.pr?1.25:1)*[1,.6,1.6][I.t]*clamp(1+.05*(L[s].agr-8),.75,1.35))card(M,s,R()<.025,say);
+    if(R()<.0205*(I.pr?1.25:1)*[1,.6,1.6][I.t]*clamp(1+.05*(L[s].agr-8),.75,1.35))card(M,s,R()<.024,say);
     if(R()<.0016*(I.pr?1.2:1)*(J.t==2?1.4:1))injure(M,s,say);
   }
   if(say&&R()<.07){const s=R()<Rt[0].poss?0:1,pl=M.lu[s].filter((id,i)=>id!=null&&i>0);say(tx('fill',{t:G.T[M.t[s]].n,o:G.T[M.t[1-s]].n,p:pl.length?G.P[pick(pl)].n:G.T[M.t[s]].n}),'',s)}
