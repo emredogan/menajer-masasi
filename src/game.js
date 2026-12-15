@@ -954,8 +954,94 @@ function oppHtml(){const o=1-M.us,T=G.T[M.t[o]],sl=M.sl[o],co=M.cs&&M.cs[o]||coo
   return `<div class="tgrid"><section class="tfield"><div class="field sm"><div class="bx t"></div><div class="bx b"></div>${sl.map((pos,i)=>{const id=M.lu[o][i],p=id!=null?G.P[id]:null,[x,y]=co[i]||[50,50];
     return `<button class="slot ${i==0?'gk':''} ${p?'':'gone'}" style="left:${x}%;top:${y}%" ${p?`data-a="pinfo" data-x="${id}"`:''} aria-label="${pos}${p?': '+esc(p.n):''}"><b>${p?M.rt[id].toFixed(1).replace('.',','):'×'}</b><span>${p?esc(sn(p.n)):pos}</span></button>`}).join('')}</div></section>
   <section class="card"><h2>${esc(T.n)}</h2><p>Talimatlar: <b>${esc(insTxt(M.m[o]))}</b><br>Değişiklik ${M.subs[o]}/3</p><table>${onpHtml(o)}</table></section></div>`}
+/* ---------- canlı maç: üstten 2B saha ---------- */
+let LV=null;
+const lvRnd=(a,b)=>a+Math.random()*(b-a);
+function liveHtml(){return `<div class="live"><canvas id="lvc" width="1050" height="680" role="img" aria-label="Canlı maç: sahadaki oyuncular ve top"></canvas><p class="lvcap" id="lvcap">${esc(M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'')}</p></div>`}
+function lvBase(s){const T=G.T[M.t[s]],co=(M.cs&&M.cs[s])||coords(T.f);return M.lu[s].map((id,i)=>({id,i,d:clamp((90-(co[i]||[50,50])[1])/70,0,1.1),w:(co[i]||[50,50])[0]}))}
+/* takım bloğu topun yerine göre kayar; topa sahip takım öne çıkar */
+function lvTarget(s,p,bx,by,pos){
+  const att=pos==s,ox=s==0?bx:100-bx,w=s==0?p.w:100-p.w;
+  if(p.i==0){const gx=3.5+clamp((ox-25)*.05,0,4);return[s==0?gx:100-gx,50+(by-50)*.18]}
+  const lo=clamp(ox-(att?40:30),9,att?48:38),hi=Math.min(lo+(att?54:42),att?93:78);let x=lo+(hi-lo)*Math.min(p.d,1);
+  let y=w+(by-w)*(att?.18:.32);return[s==0?x:100-x,clamp(y,4,96)]}
+function lvInit(cv){
+  LV={shown:[...M.g],cv,cx:cv.getContext('2d'),min:-1,seg:[],hold:null,ball:[50,50],pl:[[],[]],force:{},kind:'',gl:0,prev:{g:[...M.g],sh:[...M.sh],ot:[...M.ot]},t0:performance.now(),poss:0};
+  [0,1].forEach(s=>lvBase(s).forEach(p=>{const t=lvTarget(s,p,50,50,0);LV.pl[s][p.i]={x:t[0],y:t[1],ph:Math.random()*6}}));
+  LV.hold={s:0,i:M.lu[0].findIndex((id,i)=>id!=null&&M.sl[0][i]=='F')};if(LV.hold.i<0)LV.hold.i=1;
+  requestAnimationFrame(lvFrame);
+}
+function lvApply(){const p=LV&&LV.pend;if(!p)return;const e=id=>document.getElementById(id),cp=e('lvcap');if(cp)cp.textContent=p.cap;if(e('sc0')){e('sc0').textContent=p.g[0];e('sc1').textContent=p.g[1];[0,1].forEach(k=>e('sc'+k).classList.toggle('flash',!!p.gl&&p.g[k]>(LV.shown||[0,0])[k]))}LV.shown=p.g;LV.pend=null}
+function lvAlive(s,i){return M.lu[s][i]!=null}
+function lvPick(s,from,fwd){const L=[];M.lu[s].forEach((id,i)=>{if(id==null||i==from)return;const p=LV.pl[s][i],q=LV.pl[s][from]||p,dx=(s==0?1:-1)*(p.x-q.x),dist=Math.hypot(p.x-q.x,p.y-q.y);
+  let w=(i==0?.15:1)*Math.exp(-((dist-18)**2)/500)*(fwd?Math.exp(dx/14):Math.exp(dx/40));L.push([i,w])});const t=L.reduce((a,b)=>a+b[1],0);let r=Math.random()*t;for(const[i,w]of L){r-=w;if(r<=0)return i}return L.length?L[0][0]:from}
+function lvPlan(now){
+  const dur=[1400,700,300][speed],pv=LV.prev,ev=M.ev[0];let kind='poss',s;
+  if(M.g[0]>pv.g[0])[kind,s]=['goal',0];else if(M.g[1]>pv.g[1])[kind,s]=['goal',1];
+  else if(M.sh[0]>pv.sh[0])[kind,s]=[M.ot[0]>pv.ot[0]?'save':'miss',0];else if(M.sh[1]>pv.sh[1])[kind,s]=[M.ot[1]>pv.ot[1]?'save':'miss',1];
+  else s=Math.random()<(M.ph&&M.ph.length?M.ph[M.ph.length-1]:.5)?0:1;
+  LV.prev={g:[...M.g],sh:[...M.sh],ot:[...M.ot]};
+  const D=dur*.92,seg=[];let t=now,b=[...LV.ball];
+  if(LV.kind=='goal'){b=[50,50];LV.ball=[50,50]}
+  let h=LV.hold&&LV.hold.s==s&&lvAlive(s,LV.hold.i)?LV.hold.i:null;
+  if(h==null){let bd=1e9;M.lu[s].forEach((id,i)=>{if(id==null)return;const p=LV.pl[s][i],d=Math.hypot(p.x-b[0],p.y-b[1]);if(d<bd){bd=d;h=i}});if(LV.kind=='goal'){h=M.lu[s].findIndex((id,i)=>id!=null&&M.sl[s][i]=='F');if(h<0)h=1;LV.pl[s][h].x=50;LV.pl[s][h].y=50}}
+  const shot=kind!='poss',n=shot?3:Math.round(lvRnd(2,4)),slot=D/(n+(shot?1.6:1)),dir=s==0?1:-1;
+  let shooter=null;if(shot){const nm=kind=='goal'&&M.ke&&M.ke.length?M.ke[M.ke.length-1][2]:null;shooter=nm?M.lu[s].findIndex(id=>id!=null&&G.P[id].n==nm):-1;
+    if(shooter<0){const f=M.lu[s].map((id,i)=>[id,i]).filter(x=>x[0]!=null&&M.sl[s][x[1]]!='K'&&M.sl[s][x[1]]!='D');shooter=f.length?f[Math.floor(Math.random()*f.length)][1]:h}}
+  for(let k=0;k<n;k++){
+    const cEnd=[clamp(b[0]+dir*lvRnd(2,7),3,97),clamp(b[1]+lvRnd(-5,5),4,96)];seg.push({t0:t,t1:t+slot*.45,a:b,b:cEnd,h:{s,i:h},type:'carry'});t+=slot*.45;b=cEnd;
+    let r=shot&&k==n-1?shooter:lvPick(s,h,shot||Math.random()<.6);if(r==h)r=lvPick(s,h,true);
+    const rp=LV.pl[s][r]||{x:b[0],y:b[1]};let to=[clamp(rp.x+dir*lvRnd(1,6),3,97),clamp(rp.y+lvRnd(-4,4),4,96)];
+    if(shot&&k==n-1){to=[s==0?lvRnd(80,88):lvRnd(12,20),lvRnd(34,66)]}
+    LV.force[s+':'+r]={p:to,until:t+slot*.55};seg.push({t0:t,t1:t+slot*.55,a:b,b:to,h:null,type:'pass',to:{s,i:r}});t+=slot*.55;b=to;h=r}
+  if(shot){const gx=s==0?100:0,o=1-s,kp=LV.pl[o][0];let end;
+    seg.push({t0:t,t1:t+slot*.25,a:b,b:[clamp(b[0]+dir*2,3,97),b[1]],h:{s,i:h},type:'carry'});t+=slot*.25;b=seg[seg.length-1].b;
+    if(kind=='goal')end=[s==0?101.2:-1.2,lvRnd(46,54)];else if(kind=='save')end=[kp.x,kp.y+lvRnd(-1,1)];else end=[s==0?103:-3,Math.random()<.5?lvRnd(30,42):lvRnd(58,70)];
+    seg.push({t0:t,t1:t+slot*.35,a:b,b:end,h:null,type:'shot',kind});t+=slot*.35;
+    if(kind=='save'){seg.push({t0:t,t1:t+slot*.3,a:end,b:end,h:{s:o,i:0},type:'carry'});h=0;s=o}
+    else{LV.hold=kind=='goal'?null:{s:1-s,i:0};}
+  }
+  if(!shot||kind=='save')LV.hold={s,i:h};
+  LV.seg=seg;LV.kind=kind;LV.poss=s;LV.shotEnd=shot?t:0;if(kind=='goal')LV.gl=t;
+}
+function lvBall(now){const sg=LV.seg;let b=LV.ball,h=null;for(const g of sg){if(now<g.t0)break;const f=clamp((now-g.t0)/Math.max(1,g.t1-g.t0),0,1),e=g.type=='shot'?f:f<.5?2*f*f:1-((-2*f+2)**2)/2;b=[g.a[0]+(g.b[0]-g.a[0])*e,g.a[1]+(g.b[1]-g.a[1])*e];h=g.type=='shot'?null:f<1&&g.h?g.h:(f>=1&&g.to?g.to:h);if(f>=1&&g.h)h=g.h}return[b,h]}
+function lvFrame(now){
+  if(!LV||!LV.cv.isConnected||!M){LV=null;return}
+  if(M.min!=LV.min){if(LV.min>=0&&!M.done)lvPlan(now);LV.min=M.min}
+  if(LV.pend&&(!LV.shotEnd||now>=LV.shotEnd||!LV.pend.gl))lvApply();
+  const[b,h]=lvBall(now);LV.ball=b;LV.carrier=h;const dt=Math.min(.05,(now-(LV.last||now))/1000);LV.last=now;
+  [0,1].forEach(s=>lvBase(s).forEach(p=>{const q=LV.pl[s][p.i]||(LV.pl[s][p.i]={x:50,y:50,ph:0});if(p.id==null){q.off=true;return}q.off=false;
+    const f=LV.force[s+':'+p.i];let tg=f&&now<f.until?f.p:lvTarget(s,p,b[0],b[1],LV.poss);
+    if(h&&h.s==s&&h.i==p.i){q.x=b[0];q.y=b[1];return}
+    const k=1-Math.exp(-dt*(f&&now<f.until?6:2.6));q.x+=(tg[0]+Math.sin(now/900+q.ph)*.6-q.x)*k;q.y+=(tg[1]+Math.cos(now/1100+q.ph)*.6-q.y)*k}));
+  lvDraw(now,b,h);if(!M.done||now-LV.t0<1e9)requestAnimationFrame(lvFrame)}
+function lvDraw(now,b,h){
+  const c=LV.cx,W=LV.cv.width,H=LV.cv.height,mx=40,my=30,pw=W-2*mx,ph=H-2*my,X=x=>mx+x/100*pw,Y=y=>my+y/100*ph,sx=pw/105;
+  for(let i=0;i<12;i++){c.fillStyle=i%2?'#2f8a35':'#349640';c.fillRect(mx+i*pw/12,my,pw/12+1,ph)}
+  c.fillStyle='#2a7d30';c.fillRect(0,0,W,my);c.fillRect(0,H-my,W,my);c.fillRect(0,0,mx,H);c.fillRect(W-mx,0,mx,H);
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.strokeRect(mx,my,pw,ph);c.beginPath();c.moveTo(W/2,my);c.lineTo(W/2,H-my);c.stroke();
+  c.beginPath();c.arc(W/2,H/2,9.15*sx,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(W/2,H/2,3,0,7);c.fill();
+  [[0,1],[100,-1]].forEach(([g,d])=>{const gx=X(g);c.strokeRect(d>0?gx:gx-16.5*sx,Y(50)-20.15*sx,16.5*sx,40.3*sx);c.strokeRect(d>0?gx:gx-5.5*sx,Y(50)-9.15*sx,5.5*sx,18.3*sx);
+    c.beginPath();c.arc(gx+d*11*sx,Y(50),9.15*sx,d>0?-.93:Math.PI-.93,d>0?.93:Math.PI+.93);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(gx+d*11*sx,Y(50),2.5,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.25)';c.fillRect(d>0?gx-2.2*sx:gx,Y(50)-3.66*sx,2.2*sx,7.32*sx);c.strokeRect(d>0?gx-2.2*sx:gx,Y(50)-3.66*sx,2.2*sx,7.32*sx)});
+  const A=G.T[M.t[0]],B=G.T[M.t[1]],col=[[A.c1,A.c2],B.c1.toLowerCase()==A.c1.toLowerCase()?[B.c2,B.c1]:[B.c1,B.c2]],gk=['#ffd200','#e3141b'];
+  const rf=[clamp(b[0]+(b[0]<50?9:-9),5,95),clamp(b[1]+(b[1]<50?12:-12),6,94)];LV.ref=LV.ref||rf;LV.ref[0]+=(rf[0]-LV.ref[0])*.03;LV.ref[1]+=(rf[1]-LV.ref[1])*.03;
+  c.fillStyle='#39d353';c.beginPath();c.arc(X(LV.ref[0]),Y(LV.ref[1]),9,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=2;c.stroke();c.fillStyle='#111';c.font='bold 10px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('H',X(LV.ref[0]),Y(LV.ref[1])+.5);
+  let lab=null;
+  [0,1].forEach(s=>LV.pl[s].forEach((q,i)=>{if(!q||q.off)return;const x=X(q.x),y=Y(q.y),cc=i==0?[gk[s],'#111']:col[s];
+    c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+2,y+3,11,8,0,0,7);c.fill();
+    c.fillStyle=cc[0];c.beginPath();c.arc(x,y,11,0,7);c.fill();c.lineWidth=2;c.strokeStyle=cc[1];c.stroke();
+    c.fillStyle=cc[1];c.font='bold 11px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+.5);
+    if(h&&h.s==s&&h.i==i)lab=[x,y,G.P[M.lu[s][i]]]}));
+  if(lab&&lab[2]){c.font='600 14px Barlow,sans-serif';const t=sn(lab[2].n),tw=c.measureText(t).width;c.fillStyle='rgba(0,0,0,.55)';c.fillRect(lab[0]-tw/2-5,lab[1]+14,tw+10,19);c.fillStyle='#fff';c.fillText(t,lab[0],lab[1]+24)}
+  const bx=X(b[0]),by=Y(b[1]);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.arc(bx+2,by+3,5,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(bx,by,5,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=1.2;c.stroke();
+  if(LV.gl&&now>LV.gl&&now<LV.gl+2200){c.font='bold 92px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillStyle='rgba(0,0,0,.5)';c.fillText('GOL!',W/2+4,H/2+4);c.fillStyle=(now/150|0)%2?'#ffe14d':'#fff';c.fillText('GOL!',W/2,H/2)}
+  if(M.pause&&!M.done){c.font='bold 40px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillStyle='rgba(5,12,56,.75)';c.fillRect(W/2-150,my+10,300,52);c.fillStyle='#ffe14d';c.fillText(M.min==45?'DEVRE ARASI':'MOLA',W/2,my+38)}
+  if(M.done){c.font='bold 40px "Barlow Condensed",sans-serif';c.textAlign='center';c.fillStyle='rgba(5,12,56,.75)';c.fillRect(W/2-150,my+10,300,52);c.fillStyle='#ffe14d';c.fillText('MAÇ SONU',W/2,my+38)}
+}
 function mBody(){
   switch(mtab){
+    case 'cn':return liveHtml();
     case 'cm':return `<section class="card"><ol class="feed">${feedHtml()}</ol></section>`;
     case 'st':return `<section class="card"><table class="st">${statHtml()}</table></section>`;
     case 'pl':return `<div class="tgrid">${[0,1].map(s=>`<section class="card"><h2>${esc(G.T[M.t[s]].n)}</h2><table>${onpHtml(s)}</table></section>`).join('')}</div>`;
@@ -966,11 +1052,12 @@ function mBody(){
 }
 function updMatch(){
   const e=id=>document.getElementById(id);const sm=e('sMin');if(sm)sm.textContent=mMinTxt();if(!e('mbody'))return;
-  e('sc0').textContent=M.g[0];e('sc1').textContent=M.g[1];const ev=M.ev[0],gl=ev&&ev.c=='goal'&&ev.m==M.min&&!M.done;[0,1].forEach(k=>e('sc'+k).classList.toggle('flash',gl&&ev.s==k));if(pInfo!=null)renderCard();e('mbody').innerHTML=mBody();
+  if(mtab=='cn'&&e('lvc')&&LV&&LV.cv===e('lvc')&&!M.done){const ge=M.ev.find(x=>x.m==M.min&&x.c=='goal'),gl=!!ge&&(M.g[0]>(LV.shown||[0,0])[0]||M.g[1]>(LV.shown||[0,0])[1]),ce=gl?ge:M.ev[0];LV.pend={cap:ce?ce.m+"' "+ce.t:'',g:[...M.g],gl};if(!gl)lvApply();if(pInfo!=null)renderCard();return}
+  e('sc0').textContent=M.g[0];e('sc1').textContent=M.g[1];if(mtab=='cn'&&e('lvc')){const cp=e('lvcap');if(cp)cp.textContent=M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'';if(!LV||LV.cv!==e('lvc'))lvInit(e('lvc'));if(pInfo!=null)renderCard();return}const ev=M.ev[0],gl=ev&&ev.c=='goal'&&ev.m==M.min&&!M.done;[0,1].forEach(k=>e('sc'+k).classList.toggle('flash',gl&&ev.s==k));if(pInfo!=null)renderCard();e('mbody').innerHTML=mBody();if(mtab=='cn'&&e('lvc'))lvInit(e('lvc'));
 }
 function vMatch(){
   const us=M.us,o=1-us,big=M.tac&&M.pause&&!M.done;
-  const tabs=[['ov','Maç özeti'],['cm','Anlatım'],['st','İstatistik'],['pl','Oyuncu notları'],['op',G.T[M.t[o]].n],...(M.done?[['an','Maç analizi']]:[])];
+  const tabs=[['cn','Canlı'],['ov','Maç özeti'],['cm','Anlatım'],['st','İstatistik'],['pl','Oyuncu notları'],['op',G.T[M.t[o]].n],...(M.done?[['an','Maç analizi']]:[])];
   const top=mTop(M.t[0],M.t[1],M.g);
   const foot=`<div class="mbot">${M.done?`<button data-a="mtab" data-x="an">Maç analizi</button>`:`<button data-a="mtac">${esc(G.T[M.t[us]].n)} taktik</button>`}<button data-a="mtab" data-x="pl">Oyuncu notları</button><button data-a="mtab" data-x="op">${esc(G.T[M.t[o]].n)} taktik</button></div><div class="venue">${M.neu?'Tarafsız saha':esc(G.T[M.t[0]].n)+' Stadı'}</div>`;
   if(big)return `${top}<section class="tfield tpan"><div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">${esc(G.T[M.t[us]].n)} taktik · ${M.min}'</h2><button class="pri" data-a="resume">${M.min==45?'İkinci yarıyı başlat ▸':'Oyuna devam et ▸'}</button></div>
@@ -987,7 +1074,7 @@ function run(){
 }
 function kick(quick){
   const cf=curFx(),f=cf.f;
-  M=newMatch(f.h,f.a,f.n);M.eu=cf.eu||null;M.us=f.h==G.u?0:1;M.say=sayFn;mtab='ov';
+  M=newMatch(f.h,f.a,f.n);M.eu=cf.eu||null;M.us=f.h==G.u?0:1;M.say=sayFn;mtab='cn';LV=null;
   M.say(`Hakem düdüğü çaldı: ${G.T[f.h].n} - ${G.T[f.a].n}. Talimatlar: ${insTxt(M.m[0]).toLocaleLowerCase('tr')} / ${insTxt(M.m[1]).toLocaleLowerCase('tr')}.`,'');view='match';
   if(quick){M.ai[M.us]=true;while(!M.done)step(M,M.say);store(f,M);save();render()}else{save();render();timer=setTimeout(run,500)}
   scrollTo(0,0);
