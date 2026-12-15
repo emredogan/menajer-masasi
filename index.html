@@ -522,18 +522,19 @@ const inWin=()=>G.wk<=2||(G.wk>=16&&G.wk<=18);
 const winText=()=>inWin()?`Transfer dönemi açık (${G.wk<=2?'yaz':'kış'} dönemi, ${G.wk<=2?3-G.wk:19-G.wk} hafta kaldı).`:`Transfer dönemi kapalı. ${G.wk<16?'Kış dönemi 17. haftada açılır.':'Yaz dönemi yeni sezon başında açılır.'} Serbest oyuncularla her zaman anlaşabilirsin.`;
 
 /* ---------- transfer piyasası (insan ve yapay zekâ için aynı kurallar) ---------- */
-function price(p){if(p.t==-3)return r2(val(p)*1.3);if(p.t<0)return r2(val(p)*.2);const top=squad(p.t).sort((a,b)=>ov(b)-ov(a)).slice(0,3).includes(p);return r2(val(p)*(p.list||p.wo?.85:top?1.6:1.15)*(p.ct!=null&&p.ct<=G.season?.6:1))}
+const keyP=p=>p.t>=0&&!p.list&&!p.wo&&G.T[p.t].cash>=0&&squad(p.t).sort((a,b)=>ov(b)-ov(a)).slice(0,3).includes(p);
+function price(p){if(p.t==-3)return r2(val(p)*1.3);if(p.t<0)return r2(val(p)*.2);const T=G.T[p.t];return r2(val(p)*(p.wo?.7:p.list?.85:keyP(p)?2.2:1.15)*(T.cash<0?.8:1)*(p.ct!=null&&p.ct<=G.season?.6:1))}
 const hs=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b,0xc2b2ae35);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return(h>>>0)%10000/10000};
 const winId=()=>G.season*10+(G.wk<=2?0:1);
-const clubRes=p=>p.t<0?price(p):r2(price(p)*(.85+.2*hs(p.id,winId())));
+const clubRes=p=>p.t<0?price(p):r2(price(p)*(p.wo?.75+.2*hs(p.id,winId()):keyP(p)?.9+.3*hs(p.id,winId()):.85+.2*hs(p.id,winId())));
 const wageRes=(p,b)=>r2(wageDemand(p,b)*(.85+.15*hs(p.id+7,winId()+b)));
 const wageDemand=(p,b)=>r2(Math.max(mwage(p,G.T[b].rp)*1.1,p.t>=0?p.wg*1.05:0));
 const expRp=p=>clamp((ov(p)-7)*9,0,95);
-const willing=(p,b)=>G.T[b].rp>=Math.min(expRp(p),(p.t>=0?G.T[p.t].rp:p.t==-3?60:(p.lrp||0))+5)-10;
+const willing=(p,b)=>G.T[b].rp>=Math.min(expRp(p),(p.t>=0?G.T[p.t].rp:p.t==-3?60:(p.lrp||0))+5)-10-(p.wo?12:0);
 function why(p,b){
   const B=G.T[b];if(p.t==b)return'Senin oyuncun';
   if(p.t!=-1&&!inWin())return'Dönem kapalı';
-  if(p.t>=0&&(squad(p.t).length<=20||(!p.list&&!p.wo&&G.T[p.t].cash>=0&&squad(p.t).sort((a,b)=>ov(b)-ov(a)).slice(0,3).includes(p))))return'Satılık değil';
+  if(p.t>=0&&squad(p.t).length<=18&&!p.wo)return'Satılık değil';
   if(!willing(p,b))return'İlgilenmiyor';
   if(price(p)>B.cash)return'Nakit yetmiyor';
   if(wageBill(b)+wageDemand(p,b)>cap(B))return'Maaş limiti';
@@ -596,35 +597,67 @@ function mInfo(h,a){const x=hh(G.season,G.wk,h,a),T=G.T[h],tmp=Math.round(23-18*
   return{ref:FIRST[x%FIRST.length]+' '+LAST[(x>>>8)%LAST.length],att:Math.round((T.base||60)*(T.div==0?900:400)*(.75+((x>>>16)%50)/100)/10)*10,wx:['Açık','Parçalı bulutlu','Yağmurlu','Rüzgârlı','Kapalı'][(x>>>4)%5]+', '+tmp+'°C'}}
 const sc=M=>`${G.T[M.t[0]].s} ${M.g[0]}-${M.g[1]} ${G.T[M.t[1]].s}`;
 const hm=(M,s)=>s==0&&!M.neu;
+/* ---------- maç anlatımı: duruma göre çeşitli cümleler ---------- */
+const TX={
+ g0:['{n} ceza sahasında topla buluştu ve köşeye bıraktı','{n} kaleciyle karşı karşıya kaldı, soğukkanlı bitirdi','{n} iki savunmacıyı geçip şutunu çekti, top ağlarda','{n} penaltı noktası civarından plaseyi yaptı','{n} seken topu boş kaleye tamamladı','{n} yakın direğe sert vurdu, kaleci kıpırdayamadı','{n} topu göğsüyle yumuşattı ve voleyi indirdi','{n} kaleciyi çalımlayıp topu ağlara yolladı','{n} karambolde en hızlı davranan oldu','{n} ters köşeye bıraktı'],
+ g0a:['{a} ara pasıyla {n:i} kaleciyle buluşturdu, {n} hata yapmadı','{a} kanattan çevirdi, {n} tek vuruşla ağları buldu','{a} ile verkaç yapan {n} topu ağlara gönderdi','{a} geriye çevirdi, {n} sert vurdu: gol','{a:in} harika pasında {n} kaleciyi avladı'],
+ g1:['{t} top kazanır kazanmaz çıktı, {n} kaleciyi geçip ağlara gönderdi','kontra atakta {n} tek başına koştu ve bitirdi','üçe iki yakalayan {t}, {n} ile golü buldu','{n} savunmanın arkasına sarktı ve kaleciyi avladı'],
+ g1a:['{a} topu yarı sahadan taşıdı, {n} bitirdi','{a} kontrada {n:i} gördü, {n} affetmedi','hızlı hücumda {a} pas verdi, {n} gol'],
+ g2:['{n} 25 metreden füzeyi gönderdi','{n:in} uzaktan şutu direği yalayıp ağlara gitti','{n} vole vurdu, top doksana','{n} ceza sahası dışından plaseyi yaptı, top üst köşede','{n:in} sert şutu sekip ağlara gitti'],
+ g3:['{n} ortaya yükseldi, kafayla ağları sarstı','korner sonrası {n} kafayı vurdu, top ağlarda','{n} arka direkte kafayla bitirdi','{n} savunmanın önüne geçip kafayla golü attı'],
+ g3a:['{a:in} ortasında {n} kafayla ağları buldu','{a} kanattan ortaladı, {n} kafayla tamamladı','{a:in} duran topunda {n} yükseldi: gol'],
+ sv:['{n} vurdu, kaleci {k} müthiş bir refleksle çıkardı','{n} şutunu çekti, {k} köşeden çeldi','{n:in} plasesini {k} parmak uçlarıyla kornere tokatladı','{n} karşı karşıya kaldı ama {k} yerinden çıkıp kapattı','{k} {n:in} sert şutunu iki hamlede kontrol etti'],
+ svc:['{t} kontraya çıktı, {n} vurdu, {k} kurtardı','hızlı hücumda {n} kaleciyle karşı karşıya, {k} bire birde kazandı'],
+ svl:['{n} uzaktan şansını denedi, {k} rahat kontrol etti','{n:in} uzaktan sert şutunu {k} kornere çeldi'],
+ svh:['ortaya {n} kafayla vurdu, {k} topu kontrol etti','{n:in} kafa vuruşunda {k} son anda uzandı'],
+ po:['{n} vurdu, top direkten döndü','{n:in} şutu üst direğe çarptı','{n:in} plasesi direği yalayıp auta gitti'],
+ bl:['{n} şut çekti, savunma bloke etti','{n:in} şutu savunmadan sekip kornere gitti','{n} vurdu ama araya giren savunma topu uzaklaştırdı'],
+ ms:['{n} iyi pozisyonda topu kaçırdı','{n} vurdu, top üstten auta çıktı','{n} kaleyi tutturamadı','{n:in} şutu az farkla dışarıda','{n} topa iyi vuramadı','{n} boş pozisyonda tribünlere gönderdi'],
+ msl:['{n} ceza sahası dışından vurdu, top auta gitti','{n:in} uzaktan şutu kaleyi bulmadı'],
+ msh:['{n} ortaya yükseldi ama kafa vuruşu auta gitti','{n:in} kafası üstten dışarıda'],
+ fill:['{t} orta sahada topu çeviriyor.','{p} kanattan bindiriyor, ortası savunmadan döndü.','{t} baskıyı artırdı.','{t} topu geride tutuyor.','Tribünler {t} için ayakta.','{t} korner kazandı, savunma uzaklaştırdı.','{p} ofsayta yakalandı.','{p} faul yaptı, hakem oyunu durdurdu.','{t} serbest vuruş kazandı; {p} topun başında ama duvar engelledi.','{p} uzun topla kanadı değiştirdi.','{p} çalımla iki oyuncuyu geçti ama topu kaptırdı.','{t} pas yaparak boşluk arıyor.','{p} sakatlık geçirdi, kısa bir tedaviden sonra oyuna döndü.','{o} savunması kademeli çalışıyor, {t} pozisyona giremiyor.','{p} geriye yardıma geldi ve topu kazandı.','{t} taç atışı kazandı.','{p} şut çekmek yerine pası tercih etti.','{p} ile {o} oyuncusu arasında ikili mücadele; oyun sertleşiyor.']};
+/* Türkçe ek: ünlü uyumu ve kaynaştırma harfiyle (Hagi'nin, Jardel'i, Revivo'yu) */
+const VW='aeıioöuüâáàäãéèêíìîóòôõúùû';const VMAP={â:'a',á:'a',à:'a',ä:'e',ã:'a',é:'e',è:'e',ê:'e',í:'i',ì:'i',î:'i',ó:'o',ò:'o',ô:'o',õ:'o',ú:'u',ù:'u',û:'u'};
+function ek(n,t){const w=n.toLocaleLowerCase('tr');let lv='e';for(let i=w.length-1;i>=0;i--)if(VW.includes(w[i])){lv=VMAP[w[i]]||w[i];break}
+  const h={a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[lv]||'i',endV=VW.includes(w[w.length-1]);
+  return n+"'"+(t=='in'?(endV?'n':'')+h+'n':(endV?'y':'')+h)}
+const tx=(k,v)=>pick(TX[k]).replace(/\{(\w)(?::(\w+))?\}/g,(_,c,t)=>v[c]==null?'':t?ek(v[c],t):v[c]);
 function chance(M,s,say,k){
   const o=1-s,on=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null);
+  const pen=k==0&&R()<.04;
   const W=k==2?{K:0,D:1,O:4,F:2}:k==3?{K:0,D:1.6,O:1.4,F:5}:k==1?{K:0,D:.3,O:2,F:6}:{K:0,D:.6,O:2,F:6};
-  const x=wpick(on,x=>{const a=G.P[x[0]].a;return W[x[1]]*(k==2?a.uza:k==3?a.kaf:k==1?(a.fin+a.hiz)/2:a.fin)});if(!x)return;
+  const x=pen?[...on].filter(y=>y[1]!='K').sort((a,b)=>(G.P[b[0]].a.sog+G.P[b[0]].a.fin)-(G.P[a[0]].a.sog+G.P[a[0]].a.fin))[0]:wpick(on,x=>{const a=G.P[x[0]].a;return W[x[1]]*(k==2?a.uza:k==3?a.kaf:k==1?(a.fin+a.hiz)/2:a.fin)});if(!x)return;
   const sp=G.P[x[0]],kid=M.lu[o][0],kp=kid!=null?G.P[kid]:null,kal=kp?(k==1?(kp.a.kal+kp.a.cik)/2:kp.a.kal)*(kp.pos=='K'?1:.4):2,A=sp.a,su=(k==2?A.uza:k==3?.8*A.kaf+.2*A.guc:.7*A.fin+.3*A.sog)*(.6+.4*sp.cond/100);
   const dD=k==3?M.lu[o].filter((id,i)=>id!=null&&M.sl[o][i]=='D').map(id=>(G.P[id].a.kaf+G.P[id].a.guc)/2):[],hd=dD.length?dD.reduce((a,b)=>a+b,0)/dD.length:9;
   M.sh[s]++;
-  const pg=k==2?clamp(.035+(su-kal)*.006,.01,.09):k==3?clamp(.2+(su-kal)*.012-(hd-11)*.015,.05,.42):clamp((k==1?.31:.25)+(su-kal)*.022,.08,.6);if(M.xg){M.xg[s]+=pg;M.ck[s][k]++}
-  const T=G.T[M.t[s]].n;
+  const pg=pen?clamp(.76+(A.sog-kal)*.01,.6,.88):k==2?clamp(.035+(su-kal)*.006,.01,.09):k==3?clamp(.2+(su-kal)*.012-(hd-11)*.015,.05,.42):clamp((k==1?.31:.25)+(su-kal)*.022,.08,.6);if(M.xg){M.xg[s]+=pg;M.ck[s][k]++}
+  const T=G.T[M.t[s]].n,O=G.T[M.t[o]].n,v={n:sp.n,k:kp?kp.n:'kaleci',t:T,o:O};
+  if(pen&&say){const fd=M.lu[o].filter((id,i)=>id!=null&&M.sl[o][i]=='D');say(`Penaltı! ${fd.length?G.P[pick(fd)].n+' '+ek(sp.n,'i')+' ceza sahasında düşürdü':sp.n+' ceza sahasında yerde kaldı'}. Topun başında ${sp.n}.`,'',s)}
+  if(pen&&R()<.35)card(M,o,false,say);
   if(R()<pg){
     M.g[s]++;M.ot[s]++;sp.gls++;M.rt[sp.id]+=1.1;let as=null;
-    if(k!=2&&R()<.7){const a=wpick(on.filter(y=>y[0]!=sp.id),y=>{const b=G.P[y[0]].a;return({K:.2,D:1,O:4,F:2})[y[1]]*(k==3?b.ort:(b.pas+b.viz)/2)});if(a){as=G.P[a[0]];as.ast++;M.rt[as.id]+=.6}}
+    if(!pen&&k!=2&&R()<.7){const a=wpick(on.filter(y=>y[0]!=sp.id),y=>{const b=G.P[y[0]].a;return({K:.2,D:1,O:4,F:2})[y[1]]*(k==3?b.ort:(b.pas+b.viz)/2)});if(a){as=G.P[a[0]];as.ast++;M.rt[as.id]+=.6}}
     M.scorers.push([s,sp.n,M.min]);M.ke&&M.ke.push([s,'g',sp.n,M.min]);M.lu[o].forEach((id,i)=>{if(id!=null&&(i==0||M.sl[o][i]=='D'))M.rt[id]-=.25});
-    say&&say(`${k==1?'Hızlı hücum! ':''}GOL! ${sp.n} ${k==2?'uzaktan füzeyi gönderdi':k==3?pick(['ortaya kafayı vurdu, top ağlarda','yükseldi ve kafayla ağları sarstı','arka direkte kafayla bitirdi']):pick(GOLS.filter(x=>!x.includes('kafa')))}${as?` (asist: ${as.n})`:''}. ${sc(M)}`,'goal',s);
-  }else{
+    if(say){v.a=as?as.n:'';const d=M.g[s]-M.g[o],hat=M.scorers.filter(q=>q[0]==s&&q[1]==sp.n).length;
+      const ctx=hat==3?'HAT-TRICK! ':d==0?'Eşitlik golü! ':d==1&&M.min>=85?'Son dakikalarda öne geçiren gol! ':d==1?'':d>=3?'Fark açılıyor! ':'';
+      const body=pen?pick([`${sp.n} penaltıyı köşeye yerleştirdi`,`${sp.n} kaleciyi ters köşeye yatırdı`,`${sp.n} penaltıyı ortadan vurdu, top ağlarda`]):tx(as&&TX['g'+k+'a']?'g'+k+'a':'g'+k,v);
+      say(`${ctx}GOL! ${body[0].toLocaleUpperCase('tr')+body.slice(1)}. ${sc(M)}`,'goal',s)}
+  }else if(say){
     const r=R();
-    if(k==3){if(r<.4&&kp){M.ot[s]++;say&&say(`Ortaya ${sp.n} kafayla vurdu, kaleci ${kp.n} topu kontrol etti.`,'',s)}else say&&R()<.6&&say(`${sp.n} ortaya yükseldi ama kafa vuruşu auta gitti.`,'',s)}
-    else if(k==2){if(r<.35&&kp){M.ot[s]++;say&&say(`${sp.n} uzaktan şansını denedi, kaleci ${kp.n} rahat kontrol etti.`,'',s)}else say&&R()<.4&&say(`${sp.n} ceza sahası dışından vurdu, top auta gitti.`,'',s)}
-    else if(r<.42&&kp){M.ot[s]++;M.rt[kp.id]+=.25;say&&say(`${k==1?T+' kontra atağa çıktı. ':''}${sp.n} vurdu, kaleci ${kp.n} topu çıkardı.`,'',s)}
-    else if(r<.52)say&&say(`${sp.n} vurdu, top direkten döndü!`,'',s);
-    else if(r<.68)say&&say(`${sp.n} şut çekti, savunma bloke etti.`,'',s);
-    else say&&say(`${k==1?T+' kontra atağa çıktı. ':''}${sp.n} ${pick(MISS)}.`,'',s);
-  }
+    if(pen){M.ot[s]++;say(r<.7&&kp?`${kp.n} penaltıda doğru köşeye uzandı ve kurtardı!`:`${sp.n} penaltıda topu dışarı attı!`,'',s);return}
+    if(k==3){if(r<.4&&kp){M.ot[s]++;say(tx('svh',v),'',s)}else if(R()<.6)say(tx('msh',v),'',s)}
+    else if(k==2){if(r<.35&&kp){M.ot[s]++;say(tx('svl',v),'',s)}else if(R()<.4)say(tx('msl',v),'',s)}
+    else if(r<.42&&kp){M.ot[s]++;M.rt[kp.id]+=.25;say(tx(k==1?'svc':'sv',v),'',s)}
+    else if(r<.52)say(tx('po',v),'',s);
+    else if(r<.68)say(tx('bl',v),'',s);
+    else say((k==1?T+' kontra atağa çıktı. ':'')+tx('ms',v)+'.','',s);
+  }else if(R()<.42&&kp){M.ot[s]++;M.rt[kp.id]+=.25}
 }
 function card(M,s,red,say){
   const c=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null&&x[1]!='K'),x=wpick(c,x=>({D:2.2,O:2,F:1.2})[x[1]]*G.P[x[0]].a.agr/9);if(!x)return;
-  const p=G.P[x[0]];if(!red&&M.yp.includes(p.id)){if(R()<.65)return;red=true}
-  if(red){M.rc[s]++;M.ke&&M.ke.push([s,'r',p.n,M.min]);M.lu[s][M.lu[s].indexOf(p.id)]=null;p.ban=2;M.rt[p.id]-=1.5;const k=M.lu[s].filter(x=>x!=null).length;say&&say(`KIRMIZI KART! ${p.n} oyundan atıldı. ${G.T[M.t[s]].n} ${k} kişi kaldı.`,'red',s);if(!M.ai[s]&&say){M.pause=true;M.tac=true;say(`Oyun durdu. ${k} kişiyle yeni düzeni kur: oyuncuları sahada sürükleyerek yerleştir, gerekirse oyuncu değiştir.`,'ht',s)}}
-  else{M.yc[s]++;M.yp.push(p.id);p.yc++;M.rt[p.id]-=.3;if(p.yc>=4){p.yc=0;p.ban=2}say&&say(`${p.n} sarı kart gördü.`,'',s)}
+  const p=G.P[x[0]];let sy=false;if(!red&&M.yp.includes(p.id)){if(R()<.65)return;red=true;sy=true}
+  if(red){M.rc[s]++;M.ke&&M.ke.push([s,'r',p.n,M.min]);M.lu[s][M.lu[s].indexOf(p.id)]=null;p.ban=2;M.rt[p.id]-=1.5;const k=M.lu[s].filter(x=>x!=null).length;say&&say(`KIRMIZI KART! ${sy?p.n+' ikinci sarı karttan oyundan atıldı':pick([p.n+' arkadan yaptığı sert müdahale sonrası doğrudan kırmızı kart gördü',p.n+' son adam olarak rakibini düşürdü, hakem kırmızı kartı çıkardı',p.n+' rakibine yaptığı hareket sonrası oyundan atıldı'])}. ${G.T[M.t[s]].n} ${k} kişi kaldı.`,'red',s);if(!M.ai[s]&&say){M.pause=true;M.tac=true;say(`Oyun durdu. ${k} kişiyle yeni düzeni kur: oyuncuları sahada sürükleyerek yerleştir, gerekirse oyuncu değiştir.`,'ht',s)}}
+  else{M.yc[s]++;M.yp.push(p.id);p.yc++;M.rt[p.id]-=.3;if(p.yc>=4){p.yc=0;p.ban=2}say&&say(pick([`${p.n} sert müdahale sonrası sarı kart gördü.`,`${p.n} itiraz edince hakem sarı kartı çıkardı.`,`Taktik faul yapan ${p.n} sarı kart gördü.`,`${p.n} geç kaldığı müdahale yüzünden sarı kart gördü.`,`${p.n} topu oyundan uzaklaştırdığı için sarı kart gördü.`]),'',s)}
 }
 const bestBench=(M,s,pos)=>M.bench[s].map(id=>G.P[id]).filter(ok).sort((a,b)=>eff(b,pos)-eff(a,pos))[0];
 function doSub(M,s,i,inId,say){
@@ -633,7 +666,7 @@ function doSub(M,s,i,inId,say){
 }
 function injure(M,s,say){
   const c=M.lu[s].filter(id=>id!=null);if(!c.length)return;const id=pick(c),p=G.P[id],i=M.lu[s].indexOf(id),w=ri(1,5);
-  p.inj=w+1;M.inj.push([s,p.n,w]);M.ke&&M.ke.push([s,'i',p.n,M.min]);say&&say(`${p.n} sakatlandı ve oyuna devam edemiyor.`,'red',s);
+  p.inj=w+1;M.inj.push([s,p.n,w]);M.ke&&M.ke.push([s,'i',p.n,M.min]);say&&say(pick([`${p.n} sakatlandı ve oyuna devam edemiyor.`,`${p.n} yerde kaldı; sağlık ekibi işaret veriyor, devam edemeyecek.`,`${p.n} topa uzanırken sakatlandı, kenara geliyor.`]),'red',s);
   const b=M.subs[s]<3&&bestBench(M,s,M.sl[s][i]);if(b)doSub(M,s,i,b.id,say);else M.lu[s][i]=null;
 }
 function aiAdj(M,s,say){
@@ -662,7 +695,7 @@ function step(M,say){
     if(R()<.02*(I.pr?1.25:1)*[1,.6,1.6][I.t]*clamp(1+.05*(L[s].agr-8),.75,1.35))card(M,s,R()<.025,say);
     if(R()<.0016*(I.pr?1.2:1)*(J.t==2?1.4:1))injure(M,s,say);
   }
-  if(say&&R()<.05){const s=R()<Rt[0].poss?0:1;say(pick(FILL).replace('#',G.T[M.t[s]].n),'',s)}
+  if(say&&R()<.07){const s=R()<Rt[0].poss?0:1,pl=M.lu[s].filter((id,i)=>id!=null&&i>0);say(tx('fill',{t:G.T[M.t[s]].n,o:G.T[M.t[1-s]].n,p:pl.length?G.P[pick(pl)].n:G.T[M.t[s]].n}),'',s)}
   for(let s=0;s<2;s++)M.lu[s].forEach((id,i)=>{if(id!=null){const p=G.P[id];p.cond=Math.max(15,p.cond-.28*(1.25-p.a.dyn/40)*Rt[s].fat*(i==0?.3:1)*(M.ar&&M.ar[s]&&arK(M.ar[s][i])==1?1.2:1))}});
   for(let s=0;s<2;s++)if(M.ai[s])aiAdj(M,s,say);
   if(M.min==45){M.ht=[...M.g];say&&say('İlk yarı sona erdi. '+sc(M),'ht')}
@@ -897,7 +930,7 @@ function detail(p){
     ${rn?(rn.no?`<p class="tag r" style="white-space:normal">${esc(rn.no)}</p>`:`<div class="row">${lenSel}<button class="pri" data-a="renew" data-x="${p.id}">Sözleşmeyi uzat: ${money(rn.w)}/yıl</button></div>`):''}
     <div class="row"><button data-a="list" data-x="${p.id}">${p.list?'Satış listesinden çıkar':'Satış listesine koy'}</button><button data-a="rel" data-x="${p.id}">Sözleşmeyi feshet (${money(relCost(p))})</button><button data-a="close">Kapat</button></div><p class="mut">Fesih tazminatı kalan sözleşme süresine göre artar. Satış listesindeki ya da ayrılmak isteyen oyunculara transfer döneminde, ihtiyacı olan kulüpler teklif yapar.</p>`}
   else{const ng=G.ng&&G.ng[p.id]&&G.ng[p.id].w==winId()?G.ng[p.id]:{n:0},club=p.t!=-1,dA=ng.cc??r2(price(p)*.9),dW=ng.cw??r2(wageDemand(p,G.u)*.9);
-    act=`<p>${club?'İstenen bonservis':'İmza parası'}: <b>${money(price(p))}</b> · Beklediği maaş: <b>${money(wageDemand(p,G.u))}</b>/yıl${p.t>=0&&p.ct!=null?` · Sözleşmesi ${sname(p.ct)} sonunda bitiyor`:''}</p>
+    act=`${keyP(p)?'<p class="tag" style="white-space:normal">Kulüp bu oyuncuyu satmak istemiyor; ancak çok yüksek bir teklifi düşünebilir.</p>':p.wo?'<p class="tag g" style="white-space:normal">Oyuncu mutsuz ve ayrılmak istiyor: kulüp daha ucuza bırakır, oyuncu daha küçük kulüplere de gelir.</p>':p.list?'<p class="tag g">Satış listesinde.</p>':''}<p>${club?'İstenen bonservis':'İmza parası'}: <b>${money(price(p))}</b> · Beklediği maaş: <b>${money(wageDemand(p,G.u))}</b>/yıl${p.t>=0&&p.ct!=null?` · Sözleşmesi ${sname(p.ct)} sonunda bitiyor`:''}</p>
     ${w&&w!='Nakit yetmiyor'&&w!='Maaş limiti'?`<p class="tag r" style="white-space:normal">${esc(whyLong(p,w))}</p><div class="row"><button data-a="close">Kapat</button></div>`:`
     <div class="row">${club?`<label>Bonservis teklifi (M€) <input id="ofA" type="number" step="0.05" min="0" value="${dA}" style="width:110px"></label>`:''}<label>Maaş teklifi (M€/yıl) <input id="ofW" type="number" step="0.01" min="0" value="${dW}" style="width:110px"></label>${lenSel}</div>
     <div class="row"><button class="pri" data-a="offer" data-x="${p.id}" ${ng.n>=3?'disabled':''}>Teklif yap (${3-ng.n} hak)</button><button data-a="close">Kapat</button></div>
@@ -912,7 +945,7 @@ function attrGrid(p){const gr=p.pos=='K'?['K','Z','F']:['T','Z','F'],rc=recent(p
   <p class="mut" style="font-size:13px;margin:6px 0 0">Altı çizili özellikler bu mevkinin gücünü belirler. 16+ çok iyi, 13–15 iyi, 9–12 orta, 8 ve altı zayıf.</p>`}
 function whyLong(p,w){const T=G.T[G.u];return({
   'Dönem kapalı':winText(),
-  'Satılık değil':p.t>=0&&squad(p.t).length<=20?'Kulübünün kadrosu dar; oyuncu bırakmıyor.':'Kulübünün en önemli oyuncularından; satılık değil. Kulüp mali sıkıntıya girerse ya da oyuncuyu listeye koyarsa durum değişebilir.',
+  'Satılık değil':p.t>=0&&squad(p.t).length<=18?'Kulübünün kadrosu dar; oyuncu bırakmıyor.':'Kulübünün en önemli oyuncularından; satılık değil. Kulüp mali sıkıntıya girerse ya da oyuncuyu listeye koyarsa durum değişebilir.',
   'İlgilenmiyor':`${p.n} kulübünün itibarını yetersiz buluyor (itibarın ${Math.round(T.rp)}). Bu seviyedeki oyuncular daha büyük kulüpleri tercih ediyor.`,
   'Nakit yetmiyor':`Kasada ${money(T.cash)} var.`,'Maaş limiti':`Bu maaşla toplam maaş yükü ${money(wageBill(G.u)+wageDemand(p,G.u))} olur; yönetimin sınırı ${money(cap(T))}.`,'Kadro dolu':'Kadro 30 oyuncuyla sınırlı.'})[w]||w}
 const at=(v,p,k)=>{const c=p&&p.chg&&p.chg[k]&&G.season*100+G.wk-p.chg[k][1]<5?p.chg[k][0]:0;return `<td class="num ${v>=15?'ah':v<=7?'al':''}">${c>0?'<i class="up">▲</i>':c<0?'<i class="dn">▼</i>':''}${v}</td>`};
@@ -1034,7 +1067,7 @@ function vTr(){
   return `${d&&d.t!=G.u&&d.t!=-2?detail(d):''}<section class="card"><h2>Transfer</h2><p>${esc(winText())}</p><p>Kasa <b>${money(T.cash)}</b> · Maaş yükü ${money(wageBill(G.u))} / ${money(cap(T))} · Kadro ${squad(G.u).length}/30 · İtibar ${Math.round(T.rp)}</p>
   <div class="row"><select data-c="tlg" aria-label="Lig"><option value="">Tüm ligler</option>${Object.keys(LGN).map(k=>`<option value="${k}" ${tf.lg==k?'selected':''}>${LGN[k]}</option>`).join('')}<option value="FA" ${tf.lg=='FA'?'selected':''}>Serbest ve yurtdışı piyasası</option></select><select data-c="tpos" aria-label="Mevki"><option value="">Tüm mevkiler</option>${Object.keys(POS).map(k=>`<option value="${k}" ${tf.pos==k?'selected':''}>${POS[k]}</option>`).join('')}</select>
   <input data-c="tq" placeholder="Oyuncu ara" value="${esc(tf.q)}" aria-label="Oyuncu ara"><label><input type="checkbox" data-c="tfit" ${tf.fit?'checked':''} style="min-height:auto;width:20px;height:20px;vertical-align:middle"> Sadece alınabilecekler</label><label><input type="checkbox" data-c="tyg" ${tf.yg?'checked':''} style="min-height:auto;width:20px;height:20px;vertical-align:middle"> Genç yetenekler (21 yaş ve altı)</label></div>
-  <p class="mut">Avrupa'nın büyük liglerinin, Hollanda, Portekiz, İskoçya, Belçika, Yunanistan, Rusya, Ukrayna, Arjantin ve Brezilya kulüplerinin oyuncuları da alınabilir. "Genç yetenekler" ile 21 yaş ve altını gözlemcinin potansiyel tahminine göre sıralayabilirsin; ama büyük kulüplerin yıldızları itibarı düşük kulüplere gelmez ve bonservisleri yüksektir. Her transfer döneminde yurtdışından birkaç serbest oyuncu da piyasaya çıkar; dönem kapanınca başka kulüplere giderler. Oyuncular kulübünün itibarına bakar: yıldızlar küçük kulüplere gelmez. Kulüpler en iyi 3 oyuncusunu, mali sıkıntıda değillerse satmaz; satış listesindekiler daha ucuzdur. Yeni gelen oyuncu takıma alışana kadar tam verim vermez.</p>
+  <p class="mut">Avrupa'nın büyük liglerinin, Hollanda, Portekiz, İskoçya, Belçika, Yunanistan, Rusya, Ukrayna, Arjantin ve Brezilya kulüplerinin oyuncuları da alınabilir. "Genç yetenekler" ile 21 yaş ve altını gözlemcinin potansiyel tahminine göre sıralayabilirsin; ama büyük kulüplerin yıldızları itibarı düşük kulüplere gelmez ve bonservisleri yüksektir. Her transfer döneminde yurtdışından birkaç serbest oyuncu da piyasaya çıkar; dönem kapanınca başka kulüplere giderler. Oyuncular kulübünün itibarına bakar: yıldızlar küçük kulüplere gelmez. Kulüpler en iyi 3 oyuncusunu zor bırakır: ancak çok yüksek bir teklife ikna olurlar. Satış listesindekiler, ayrılmak isteyen mutsuz oyuncular ve mali sıkıntıdaki kulüplerin oyuncuları daha ucuzdur. Yeni gelen oyuncu takıma alışana kadar tam verim vermez.</p>
   <div class="scroll"><table><thead><tr><th>Poz</th><th>Oyuncu</th><th class="num">Yaş</th><th>Kulüp</th><th class="num">Güç</th><th>Potansiyel</th><th class="num">Bedel</th><th class="num">Maaş</th><th>Durum</th></tr></thead><tbody>
   ${L.map(p=>{const w=why(p,G.u);return `<tr><td>${pb(p.pos)}</td><td><button class="lnk" data-a="det" data-x="${p.id}">${esc(p.n)}</button></td><td class="num">${p.age}</td><td>${p.t>=0?esc(G.T[p.t].n)+(G.T[p.t].div==2?' <span class="mut">(alt lig)</span>':G.T[p.t].lg?` <span class="mut">(${LGN[G.T[p.t].lg]})</span>`:''):p.t==-3?'<span class="tag">Yurtdışı</span>':'<span class="tag">Serbest</span>'}</td><td class="num"><b>${ov(p)}</b></td><td class="stars" title="Gözlemci tahmini">${potStars(p)}</td><td class="num">${money(price(p))}</td><td class="num">${money(wageDemand(p,G.u))}</td><td>${w?`<span class="mut">${w}</span>`:'<span class="tag g">Alınabilir</span>'}</td></tr>`}).join('')}</tbody></table></div></section>`;
 }
@@ -1308,7 +1341,7 @@ function act(a,x){
       if(wageBill(G.u)+wg>cap(T)){ask(`Bu maaşla toplam maaş yükü ${money(wageBill(G.u)+wg)} olur; yönetimin sınırı ${money(cap(T))}.`,null);return}
       if(ng.n>=3){ask('Bu dönem için görüşme hakkın bitti.',null);return}
       ng.n++;
-      if(club){const rc=clubRes(p);if(amt<rc){if(amt<.7*price(p)){ng.msg=`${G.T[p.t].n} ${money(amt)} teklifini ciddiye almadı.`}else{ng.cc=r2(Math.max(rc,(amt+price(p))/2));ng.msg=`${G.T[p.t].n} ${money(amt)} teklifini reddetti; ${money(ng.cc)} olursa satarlar.`}save();break}ng.cc=amt}
+      if(club){const rc=clubRes(p);if(amt<rc){if(amt<.7*price(p)){ng.msg=`${G.T[p.t].n} ${money(amt)} teklifini ciddiye almadı.${keyP(p)?' Oyuncu kulübün en önemli isimlerinden.':''}`}else{ng.cc=r2(Math.max(rc,(amt+price(p))/2));ng.msg=keyP(p)?`${G.T[p.t].n} oyuncuyu satmak istemiyor ama ${money(ng.cc)} gelirse masaya oturur.`:`${G.T[p.t].n} ${money(amt)} teklifini reddetti; ${money(ng.cc)} olursa satarlar.`}save();break}ng.cc=amt}
       const rw=wageRes(p,G.u);if(wg<rw){ng.cw=r2(Math.max(rw,(wg+wageDemand(p,G.u))/2));ng.msg=`${club?'Kulüple bonservis konusunda anlaştınız. ':''}${p.n} yıllık ${money(wg)} maaşı az buldu; ${money(ng.cw)} istiyor.`;save();break}
       ask(`${p.n} ile anlaştınız: ${club?money(amt)+' bonservis, ':money(amt)+' imza parası, '}yıllık ${money(wg)} maaş, ${len} yıl. Onaylıyor musun?`,()=>{const from=p.t;doTransfer(p,G.u,amt,len,wg);delete G.ng[p.id];news(`${p.n} kadroya katıldı`,`${p.n}, ${from>=0?money(amt)+' bonservisle '+G.T[from].n+' kulübünden':from==-3?money(amt)+' bonservisle yurtdışından':'serbest oyuncu olarak'} takıma katıldı. Yıllık maaşı ${money(wg)}, sözleşmesi ${sname(p.ct)} sonuna kadar.`);pDet=null;save();render()});return}
     case 'buy':{const p=G.P[+x],w=why(p,G.u);if(w){ask(whyLong(p,w),null);return}const pr=price(p),wd=wageDemand(p,G.u),len=cLen||clen(p);
