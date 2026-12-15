@@ -60,7 +60,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px;text-
   </div></div>
   <div class="in" style="padding:28px 16px 60px">
     <h2>Kulübünü seç</h2>
-    <p class="mut">Yıldızlar kulübün itibarını gösterir; itibar gelirini ve hangi oyuncuları çekebileceğini belirler. Kadrolar 2000/01 sezonuna dayanır (yabancı ligler: statscrew.com sezon başı kadroları); kulüp ve oyuncu isimleri değiştirilmiştir. Mevkilerin bir kısmı, tüm güç değerleri ve mali rakamlar tahminidir. Alt lig kulüpleri, serbest oyuncular ve altyapıdan gelenler uydurmadır.</p>
+    <p class="mut">Yıldızlar kulübün itibarını gösterir; itibar gelirini ve hangi oyuncuları çekebileceğini belirler. Kadrolar 2000/01 sezonuna dayanır (yabancı ligler: statscrew.com sezon başı kadroları); oyuncu isimleri gerçektir, kulüp isimleri değiştirilmiştir. Mevkilerin bir kısmı, tüm güç değerleri ve mali rakamlar tahminidir. Alt lig kulüpleri, serbest oyuncular ve altyapıdan gelenler uydurmadır.</p>
     <div class="teams" id="teams"></div>
   </div>
 </section>
@@ -230,12 +230,18 @@ td i.no{width:30px}i.no.rel{background:#b0101a;border-color:#ff6060}
 .feed li{color:#fff}.feed li.goal{background:rgba(255,225,77,.25)}
 #pcard .pc{border:2px solid var(--y)}
 .lnk{color:#fff;text-decoration-color:#5a74e6}
+.ag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ag h4{margin:0 0 4px;font:700 16px var(--hd);color:var(--y);border-bottom:1px solid #3a57d0}
+.ar{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:1px 0}.ar.key span{text-decoration:underline;text-decoration-color:#5a74e6;text-underline-offset:3px}
+.ar b{font:700 16px var(--hd);min-width:30px;text-align:right}
+.ar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pcard .pc{width:min(500px,calc(100vw - 32px));background:#0d1e74}#pcard .ag{gap:14px}#pcard .ar{font-size:13px}.a16{color:#5fe07a}.a13{color:#fff}.a9{color:#c9d3f5}.a5{color:#8f9cc9}
+@media(max-width:520px){.ag{grid-template-columns:1fr 1fr}}
+table.sortable thead th{cursor:pointer;user-select:none}table.sortable thead th:hover{color:#fff}table.sortable th[data-s=asc]::after{content:' ▲'}table.sortable th[data-s=desc]::after{content:' ▼'}
 i.up{color:#5fe07a;font-style:normal;font-size:11px;margin-right:3px}i.dn{color:#ff6b6b;font-style:normal;font-size:11px;margin-right:3px}td.neg{color:#ff8b8b;font-weight:700}
 </style>
 <script>
 {
 const $=s=>document.querySelector(s),V=$('#v');
-let mtab='ov',vh=[],lastV=null,noPush=false,pInfo=null,amode=false,cLen=null,G=null,M=null,view='start',sel=null,pDet=null,timer=null,speed=(()=>{try{return +(localStorage.getItem('mm-speed')??1)}catch(e){return 1}})(),fxw=null,tf={pos:'',q:'',fit:false,lg:''};
+let sqv='G',mtab='ov',vh=[],lastV=null,noPush=false,pInfo=null,amode=false,cLen=null,G=null,M=null,view='start',sel=null,pDet=null,timer=null,speed=(()=>{try{return +(localStorage.getItem('mm-speed')??1)}catch(e){return 1}})(),fxw=null,tf={pos:'',q:'',fit:false,lg:''};
 let seed0=(Math.random()*4294967296)>>>0;
 /* tohumlu rastgelelik: durum kayıtta tutulur, sayfayı yenilemek sonucu değiştirmez */
 function R(){const s=((G?G.rs:seed0)+0x6D2B79F5)|0;if(G)G.rs=s;else seed0=s;let t=Math.imul(s^(s>>>15),s|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
@@ -245,16 +251,16 @@ const money=v=>v<0?'−'+money(-v):v>=1?'€'+v.toFixed(1).replace('.',',')+'M':
 const r2=v=>Math.round(v*100)/100;
 
 const DATA=[
-['Galata SK','GLT','#a90432','#fdb912',14.5,90,'=Claudio Taffarol|K|66|16;Kerem İnan|K|80|10;=Gheorge Popesko|D|67|15;=Bülent Korkmas|D|68|14;=Capona|D|72|14;Fatih Akyel|D|77|13;=Ergün Pembe|D|72|13;=Hakan Ünsel|D|73|13;Emre Aşık|D|73|13;Vedat İnceefe|D|74|11;=Gheorge Haji|O|65|17;=Emre Belezoğlu|O|80|15;=Okan Buruç|O|73|14;=Ümit Davola|O|73|14;=Hasan Saş|O|76|15;Suat Kaya|O|67|12;Bülent Akın|O|78|12;Ahmet Yıldırım|O|74|12;Faruk Atalay|?|81;Ümit Aydın|?|80;=Jardal|F|73|18;=Arif Erdam|F|72|14;Serkan Aykut|F|75|13;Márcio Mexerica|F|75|12'],
-['Kadıköy SK','KDK','#0a1f6b','#ffed00',14,90,'=Rüştü Reşber|K|73|16;Oğuz Dağlaroğlu|K|79|10;=Ogün Temizkanlı|D|69|14;=Zoran Mirkoviç|D|71|14;Uche Okechukwu|D|67|13;Abdullah Ercan|D|71|13;Samuel Johnson|D|73|13;Mustafa Doğan|D|76|13;Celil Sağır|?|74;Serkan Özsoy|?|78;=Haim Rivevo|O|72|16;=Milan Rapajiç|O|73|15;=Elvir Baljec|O|74|14;Nikola Lazetić|O|78|13;John Moshoeu|O|65|12;Ali Güneş|O|78|12;Yusuf Şimşek|O|75|12;Miško Mirković|?|66;Ömer Karabacak|?|79;Erhan Uyaroğlu|?|82;=Kennet Andersen|F|67|14;=Serhat Akan|F|81|13;Semih Şentürk|F|83|10'],
-['Dolmabahçe JK','DLM','#111111','#ffffff',13,84,'Ike Shorunmu|K|67|14;Fevzi Tuncay|K|77|12;Sead Halilagić|D|72|12;Dmitriy Khlestov|D|71|13;Markus Münch|D|72|13;İbrahim Üzülmez|D|74|13;Rahim Zafer|D|71|12;Ümit Bozkurt|D|76|11;Erman Güraçar|?|74;=Tayfur Havuzcu|O|70|14;Miroslav Karhan|O|76|14;Jamal Sellami|O|70|13;Ayhan Akman|O|77|13;Mehmet Özdilek|O|66|12;Bayram Bektaş|O|74|12;Yasin Sülün|O|77|12;Murat Alaçayır|?|73;Salih Akkaya|?|76;Ali Beşerler|?|75;Ali Cansun|?|82;Tunç Kip|?|81;İlhan Şahin|?|80;=Pascal Numa|F|72|15;=Nihat Kahvecik|F|79|14;=Ahmet Dorsun|F|78|13;Fazlı Ulusal|F|74|11'],
-['Fırtına SK','FRT','#7a1f3d','#5ab4e5',12.5,74,'Petar Miloševski|K|73|12;Metin Aktaş|K|77|11;Osman Özköylü|D|71|13;Cem Beceren|D|76|12;Güngör Öztürk|D|77|11;Erhan Namlı|?|74;Abdülkadir Demirci|?|72;Zafer Demiray|?|76;=Hami Mandaralı|O|68|15;=Sergen Yalçan|O|72|15;Gökdeniz Karadeniz|O|80|13;Tamer Tuna|O|76|12;Todor Yanchev|O|76|12;Erman Özgür|?|77;Nesim Neshadov|?|73;Igor Nikolovski|?|73;Žarko Serafimovski|?|71;Ramazan Özalp|?|74;Macit Güven|?|80;Murat Bölükbaş|?|80;Kenan Başkan|?|82;Rune Lange|F|77|13;Oktay Derelioğlu|F|75|13;Orhan Çıkırıkçı|F|67|11;Alexander Löbe|F|72|11'],
-['Antep SK','ANT','#c8102e','#111111',12.5,52,'Ömer Çatkıç|K|74|14;Hasan Okan Gültang|K|72|10;Erik Yakhimovich|D|68|12;Volkan Bekiroğlu|D|77|12;Mert Korkmaz|D|71|12;Ramazan Tunç|?|75;Hasan Yiğit|?|75;Çetin Güner|?|77;Halit Köprülü|?|78;Mehmet Polat|?|78;Alper Akıcı|?|77;Maksim Romashchenko|O|76|13;Erhan Albayrak|O|77|13;Andrey Krivov|O|76|12;Hakan Bayraktar|O|76|12;Kemal Aslan|O|81|11;İlyas Kahraman|O|76|12;João Batista|?|75;=Hasan Özar|F|74|14;=Fatih Tekkel|F|77|14;Mustafa Şahintürk|F|78|12;Nikolay Ryndyuk|F|78|12'],
+['Galata SK','GLT','#a90432','#fdb912',14.5,90,'=Cláudio Taffarel|K|66|16;Kerem İnan|K|80|10;=Gheorghe Popescu|D|67|15;=Bülent Korkmaz|D|68|14;=Capone|D|72|14;Fatih Akyel|D|77|13;=Ergün Penbe|D|72|13;=Hakan Ünsal|D|73|13;Emre Aşık|D|73|13;Vedat İnceefe|D|74|11;=Gheorghe Hagi|O|65|17;=Emre Belözoğlu|O|80|15;=Okan Buruk|O|73|14;=Ümit Davala|O|73|14;=Hasan Şaş|O|76|15;Suat Kaya|O|67|12;Bülent Akın|O|78|12;Ahmet Yıldırım|O|74|12;Faruk Atalay|?|81;Ümit Aydın|?|80;=Mário Jardel|F|73|18;=Arif Erdem|F|72|14;Serkan Aykut|F|75|13;Márcio Mexerica|F|75|12'],
+['Kadıköy SK','KDK','#0a1f6b','#ffed00',14,90,'=Rüştü Reçber|K|73|16;Oğuz Dağlaroğlu|K|79|10;=Ogün Temizkanoğlu|D|69|14;=Zoran Mirković|D|71|14;Uche Okechukwu|D|67|13;Abdullah Ercan|D|71|13;Samuel Johnson|D|73|13;Mustafa Doğan|D|76|13;Celil Sağır|?|74;Serkan Özsoy|?|78;=Haim Revivo|O|72|16;=Milan Rapaić|O|73|15;=Elvir Baljić|O|74|14;Nikola Lazetić|O|78|13;John Moshoeu|O|65|12;Ali Güneş|O|78|12;Yusuf Şimşek|O|75|12;Miško Mirković|?|66;Ömer Karabacak|?|79;Erhan Uyaroğlu|?|82;=Kennet Andersson|F|67|14;=Serhat Akın|F|81|13;Semih Şentürk|F|83|10'],
+['Dolmabahçe JK','DLM','#111111','#ffffff',13,84,'Ike Shorunmu|K|67|14;Fevzi Tuncay|K|77|12;Sead Halilagić|D|72|12;Dmitriy Khlestov|D|71|13;Markus Münch|D|72|13;İbrahim Üzülmez|D|74|13;Rahim Zafer|D|71|12;Ümit Bozkurt|D|76|11;Erman Güraçar|?|74;=Tayfur Havutçu|O|70|14;Miroslav Karhan|O|76|14;Jamal Sellami|O|70|13;Ayhan Akman|O|77|13;Mehmet Özdilek|O|66|12;Bayram Bektaş|O|74|12;Yasin Sülün|O|77|12;Murat Alaçayır|?|73;Salih Akkaya|?|76;Ali Beşerler|?|75;Ali Cansun|?|82;Tunç Kip|?|81;İlhan Şahin|?|80;=Pascal Nouma|F|72|15;=Nihat Kahveci|F|79|14;=Ahmet Dursun|F|78|13;Fazlı Ulusal|F|74|11'],
+['Fırtına SK','FRT','#7a1f3d','#5ab4e5',12.5,74,'Petar Miloševski|K|73|12;Metin Aktaş|K|77|11;Osman Özköylü|D|71|13;Cem Beceren|D|76|12;Güngör Öztürk|D|77|11;Erhan Namlı|?|74;Abdülkadir Demirci|?|72;Zafer Demiray|?|76;=Hami Mandıralı|O|68|15;=Sergen Yalçın|O|72|15;Gökdeniz Karadeniz|O|80|13;Tamer Tuna|O|76|12;Todor Yanchev|O|76|12;Erman Özgür|?|77;Nesim Neshadov|?|73;Igor Nikolovski|?|73;Žarko Serafimovski|?|71;Ramazan Özalp|?|74;Macit Güven|?|80;Murat Bölükbaş|?|80;Kenan Başkan|?|82;Rune Lange|F|77|13;Oktay Derelioğlu|F|75|13;Orhan Çıkırıkçı|F|67|11;Alexander Löbe|F|72|11'],
+['Antep SK','ANT','#c8102e','#111111',12.5,52,'Ömer Çatkıç|K|74|14;Hasan Okan Gültang|K|72|10;Erik Yakhimovich|D|68|12;Volkan Bekiroğlu|D|77|12;Mert Korkmaz|D|71|12;Ramazan Tunç|?|75;Hasan Yiğit|?|75;Çetin Güner|?|77;Halit Köprülü|?|78;Mehmet Polat|?|78;Alper Akıcı|?|77;Maksim Romashchenko|O|76|13;Erhan Albayrak|O|77|13;Andrey Krivov|O|76|12;Hakan Bayraktar|O|76|12;Kemal Aslan|O|81|11;İlyas Kahraman|O|76|12;João Batista|?|75;=Hasan Özer|F|74|14;=Fatih Tekke|F|77|14;Mustafa Şahintürk|F|78|12;Nikolay Ryndyuk|F|78|12'],
 ['Başkent Gücü','BGÜ','#ffd21f','#1b2a6b',12,56,'Charles|K|72|12;Zafer Özgültekin|K|75|11;Ziya Şahin|D|76|11;Niyazi Güney|D|74|11;Faruk Sarman|D|71|11;Hakan Kutlu|?|72;Geferson|?|70;Rogério Belém|?|75;Remzi Acet|?|75;İsmet Taşdemir|?|74;Zafer Uysal|?|76;Celaleddin Koçak|?|77;Faruk Namdar|O|74|13;Yılmaz Özlem|O|72|12;Dumisa Ngobe|O|73|12;Mohamed Farouk|?|79;Sandro Sousa|?|77;Adem Dursun|?|79;Hüseyin Gül|?|79;Tayfun Türkmen|?|78;Gökmen Yıldıran|?|78;Özgür Yıldırım|?|79;Augustine Ahinful|F|74|12;Cafer Aydın|F|71|11;Hakan Keleş|F|72|12;Ohene Kennedy|?|73'],
 ['Bozok SK','BZK','#2e7d32','#ffffff',11.5,34,'Saliou Diallo|K|76|11;Emin Sarı|K|78|10;Gökhan Tokgöz|K|79|9;Cihat Arslan|D|70|12;Selim Özer|D|68|11;Özgür Bayer|D|79|10;Muscal Musumbu|D|79|11;Gökmen Barış|O|74|11;Cem Karaca|O|76|11;Olgun Karamanoğlu|?|71;Tarık Daşgün|?|73;Mutlu Dervişoğlu|?|77;Murat Duman|?|74;İlker Dalçiçek|?|77;Hüseyin Karakayış|?|75;Savaş Kaya|?|79;Ekrem Onuk|?|74;Mustafa Özer|?|69;Mustafa Kocabey|?|74|12;Cengizhan Hınçal|?|74|12;Yaw Preko|F|74|13;Kwame Ayew|F|73|13;Mohammed Al Enazi|F|76|11;Şevki Koç|?|83;İlhan Özbay|?|82'],
-['Canik SK','CNK','#e30613','#ffffff',11.5,50,'Alioum Boukar|K|72|12;Göksel Gencer|K|74|10;İmdat Arslan|D|69|11;Hakkı Hocaoğlu|D|75|11;Ercan Koloğlu|?|68;Vural Korkmaz|?|72;Serkan Karababa|?|75;Ali Akdeniz|?|75;Müslim Can|?|75;Serkan Dökme|?|77;Tümer Metin|O|74|13;Mehmet Nas|O|79|11;Kenan Yelek|?|75|12;Stephen Baidoo|?|76;João da Silva|?|75;Rincón|?|77|12;=İlhan Mansuz|F|75|14;Ertuğrul Sağlam|F|69|12;Adnan Güngör|?|80;Murat İsmailoğlu|?|80;Musa Aydın|?|80;Erdinç Yalçın|?|80;Can Ulun|?|83;Furkan İlker Baştan|?|82'],
-['Rize Çay SK','RİZ','#00843d','#9fd3ff',11,42,'=Souleymanou Hamidu|K|73|13;Murat Yiğiter|K|71|10;Kazım Nas|D|71|11;Turan Bilge|D|77|11;Kürşat Duymuş|D|79|10;Oumar Dieng|?|72;Mevlüt Can|?|72;Recep Asil|?|75;Yusuf Tokuş|?|71;Gündüz Gürol Azer|O|80|10;Nicolas Alnoudji|O|79|12;Ariel Ercoli|O|77|11;Amadou Fadel Keita|O|77|11;Saffet Akyüz|O|70|12;Ümit Ozan Kazmaz|?|76|12;Ayhan Devran|?|78|11;Mutlu Sezer|?|74;Serkan Özdemir|?|76;Murat Özünal|?|76;Zeki Sonbay|?|76;Fatih Dereli|?|76;Koray Avcı|?|78;Evren Kürkçü|?|82;Messi|?|80;Emmanuel Tetteh|F|74|13;Cengiz Alp|F|69|10;Erdoğan Yılmaz|?|65'],
-['Ankara Gençler','GNÇ','#111111','#e30613',12,54,'Patrick Nys|K|69|12;Hasan Sönmez|K|76|10;Ümit Özat|D|76|13;Tolga Doğantez|D|75|11;Ömer Topraktepe|D|80|10;Beyhan Sümer|D|81|10;Serkan Balcı|D|83|9;Hüseyin Yoğurtçu|D|83|9;Mehmet Çakmak|?|75;Hakan Demir|?|75;İsmail Doğan|?|74;Mustafa Gönden|?|75;Nihat Baştürk|?|73;Tomasz Zdebel|O|73|12;Marcel M\'Bayo|O|78|11;Hakan Söyler|O|83|9;Alfred Phiri|?|74;Ünal Sarı|?|78;Zafer Türkmen|?|76;Ersan Parlatan|?|77;Mehmet Şimşek|?|69;Tuğrul Balcı|?|81;Ferdi Tatlı|?|79;İsmail Güldüren|?|79;Utku Yılmaz|?|81;=Ümit Karon|F|76|13;Andre N\'Gole|F|70|13;Tijjani Babangida|F|73|12;İdris Gümüşdere|F|76|11;Gökhan Ünal|F|82|10'],
+['Canik SK','CNK','#e30613','#ffffff',11.5,50,'Alioum Boukar|K|72|12;Göksel Gencer|K|74|10;İmdat Arslan|D|69|11;Hakkı Hocaoğlu|D|75|11;Ercan Koloğlu|?|68;Vural Korkmaz|?|72;Serkan Karababa|?|75;Ali Akdeniz|?|75;Müslim Can|?|75;Serkan Dökme|?|77;Tümer Metin|O|74|13;Mehmet Nas|O|79|11;Kenan Yelek|?|75|12;Stephen Baidoo|?|76;João da Silva|?|75;Rincón|?|77|12;=İlhan Mansız|F|75|14;Ertuğrul Sağlam|F|69|12;Adnan Güngör|?|80;Murat İsmailoğlu|?|80;Musa Aydın|?|80;Erdinç Yalçın|?|80;Can Ulun|?|83;Furkan İlker Baştan|?|82'],
+['Rize Çay SK','RİZ','#00843d','#9fd3ff',11,42,'=Souleymanou Hamidou|K|73|13;Murat Yiğiter|K|71|10;Kazım Nas|D|71|11;Turan Bilge|D|77|11;Kürşat Duymuş|D|79|10;Oumar Dieng|?|72;Mevlüt Can|?|72;Recep Asil|?|75;Yusuf Tokuş|?|71;Gündüz Gürol Azer|O|80|10;Nicolas Alnoudji|O|79|12;Ariel Ercoli|O|77|11;Amadou Fadel Keita|O|77|11;Saffet Akyüz|O|70|12;Ümit Ozan Kazmaz|?|76|12;Ayhan Devran|?|78|11;Mutlu Sezer|?|74;Serkan Özdemir|?|76;Murat Özünal|?|76;Zeki Sonbay|?|76;Fatih Dereli|?|76;Koray Avcı|?|78;Evren Kürkçü|?|82;Messi|?|80;Emmanuel Tetteh|F|74|13;Cengiz Alp|F|69|10;Erdoğan Yılmaz|?|65'],
+['Ankara Gençler','GNÇ','#111111','#e30613',12,54,'Patrick Nys|K|69|12;Hasan Sönmez|K|76|10;Ümit Özat|D|76|13;Tolga Doğantez|D|75|11;Ömer Topraktepe|D|80|10;Beyhan Sümer|D|81|10;Serkan Balcı|D|83|9;Hüseyin Yoğurtçu|D|83|9;Mehmet Çakmak|?|75;Hakan Demir|?|75;İsmail Doğan|?|74;Mustafa Gönden|?|75;Nihat Baştürk|?|73;Tomasz Zdebel|O|73|12;Marcel M\'Bayo|O|78|11;Hakan Söyler|O|83|9;Alfred Phiri|?|74;Ünal Sarı|?|78;Zafer Türkmen|?|76;Ersan Parlatan|?|77;Mehmet Şimşek|?|69;Tuğrul Balcı|?|81;Ferdi Tatlı|?|79;İsmail Güldüren|?|79;Utku Yılmaz|?|81;=Ümit Karan|F|76|13;Andre N\'Gole|F|70|13;Tijjani Babangida|F|73|12;İdris Gümüşdere|F|76|11;Gökhan Ünal|F|82|10'],
 ['Horozlar SK','HRZ','#006b3f','#ffffff',11,48,'Adnan Erkan|K|68|11;Süleyman Küçük|K|78|9;Abdoulaye Soulama|K|79|10;Abdel-Zaher El Saqqa|D|74|12;Hakan Çimen|D|73|11;Ali Tandoğan|D|77|10;Mohamed Youssef|D|70|11;Tolunay Kafkas|O|68|12;Ahmed Hassan|O|75|13;Levent Kartop|O|79|10;Salih Yıldız|O|78|10;Khaled Badra|?|73|12;Doncho Donev|?|67;Timuçin Bayazıt|?|72;Hakan Biçici|?|70;Dursun Albayrak|?|72;Muzaffer Bilazer|?|77;Serdal Boyraz|?|75;Serkan Görgeç|?|76;Mohamed Sylla|?|74;Kemal Sönmez|?|66;Cengiz Topal|?|79;İbrahim Çelik|?|80;Doğan Seyfi Atlı|?|80;Serkan Merç|?|81;Ögün Özcan|?|81;Coşkun Birdal|F|73|13;Fernand Coulibaly|F|71|12;Veysel Cihan|?|76|11'],
 ['Boğaz AŞ','BAŞ','#ffd400','#111111',11,44,'Zdravko Zdravkov|K|70|12;Haluk Güngör|K|70|10;Murat Türksoy|K|74|9;Recep Çetin|D|65|10;Bekir Gür|D|72|11;Ivaylo Petkov|D|76|11;Emrah Eren|D|78|10;Murat Erdoğan|O|76|11;Bülent Üçüncü|O|74|12;Engin Özdemir|O|68|11;Fuat Nihat Buruk|?|65;Bülent Duman|?|74;Sergiu Epureanu|?|76;Niyazi Hüseyinoğlu|?|77;Gökhan Keskin|?|66;Halit Kocabal|?|80;Moura|?|72;Zeki Önatlı|?|68;Alioum Saidou|?|78;Gökhan Sakar|?|75;Alparslan Tice|?|77;Mithat Yavaş|?|75;Sertan Eser|F|74|13;Alban Bushi|F|73|12'],
 ['İzmit SK','İZM','#111111','#00a651',11.5,48,'Daniel Hoffmann|K|71|11;Ergin Altay|K|77|10;Metin Mert|K|65|9;Özden Öngün|K|78|9;Predrag Pažin|D|73|12;Ahmet Arslaner|D|70|11;Orhan Ak|D|79|10;Ömer Barış|D|82|9;Bülent Bilgen|D|77|10;İlker Yağcıoğlu|D|66|10;Serdar Topraktepe|O|76|13;Aleksandar Aleksandrov|O|75|11;Ayman Abdelaziz|O|78|11;Cihan Haspolatlı|O|80|11;Murat Tiraki|O|80|10;Tomislav Erceg|F|71|12;Zdravko Lazarov|F|76|12;Roman Dąbrowski|?|72;Milan Timko|?|72;Volodymyr Matsihura|?|75;Soner Boz|?|68;Orhan Kaynak|?|70;Toprak Kırtoğlu|?|71;Telat Özden|?|71;Murat Çolak|?|77;Nuri Çolak|?|75;Selçuk Aydın|?|78;Mustafa Aydın|?|78;Sinan Vergül|?|78;Seyit Ünsal|?|75;Okan Özke|?|77'],
@@ -290,8 +296,11 @@ const insTxt=i=>{i=S2I(i);const a=[INS[0][2][i.m]];if(i.p)a.push(INS[1][2][i.p].
 const insEq=(a,b)=>INS.every(([k])=>S2I(a)[k]==S2I(b)[k]);
 const hh=(...a)=>{let x=2166136261;for(const v of a){x^=v;x=Math.imul(x,16777619)>>>0}return x};
 const FORMS={'4-4-2':[4,4,2],'4-3-3':[4,3,3],'4-5-1':[4,5,1],'3-5-2':[3,5,2],'5-3-2':[5,3,2],'4-2-4':[4,2,4]};
-const MAIN={K:['kal'],D:['def','hiz','pas'],O:['pas','def','sut','hiz'],F:['sut','hiz','pas']};
-const ATT=[['kal','Kalecilik'],['def','Savunma'],['pas','Pas'],['sut','Şut'],['hiz','Hız'],['dyn','Dayanıklılık']];
+/* mevki gücü: özelliklerin ağırlıklı ortalaması */
+const PRW={K:{kal:.7,cik:.2,poz:.1},D:{mar:.22,tkl:.2,poz:.18,hiz:.15,kaf:.1,pas:.08,guc:.07},O:{pas:.22,viz:.13,tek:.12,tkl:.1,poz:.08,fin:.1,hiz:.08,cal:.09,uza:.08},F:{fin:.3,sog:.12,hiz:.15,tek:.12,kaf:.1,viz:.08,guc:.06,poz:.07}};
+const MAIN={K:Object.keys(PRW.K),D:Object.keys(PRW.D),O:Object.keys(PRW.O),F:Object.keys(PRW.F)};
+const ATT=[['kal','Kalecilik','K'],['cik','Bire bir','K'],['mar','Markaj','T'],['tkl','Top kapma','T'],['kaf','Kafa vuruşu','T'],['pas','Pas','T'],['tek','Teknik','T'],['ort','Orta','T'],['fin','Bitiricilik','T'],['uza','Uzaktan şut','T'],['poz','Pozisyon alma','Z'],['viz','Vizyon','Z'],['sog','Soğukkanlılık','Z'],['cal','Çalışkanlık','Z'],['agr','Agresiflik','Z'],['hiz','Hız','F'],['dyn','Dayanıklılık','F'],['guc','Güç','F']];
+const AGR={T:'Teknik',Z:'Zihinsel',F:'Fiziksel',K:'Kaleci'},MENT=['poz','viz','sog','cal','agr'];
 const GOLS=['ağları havalandırdı','topu köşeye bıraktı','kafa vuruşuyla ağları buldu','uzaktan füzeyi gönderdi','kaleciyi geçip topu boş kaleye yolladı','soğukkanlı bitirdi','voleyi indirdi'];
 const MISS=['vurdu ama top auta gitti','kaleyi tutturamadı','vurdu, top üstten auta çıktı','iyi pozisyonda topu kaçırdı'];
 const FILL=['# orta sahada topu çeviriyor.','# kanattan bindiriyor.','# baskıyı artırdı.','# topu geride tutuyor.','Tribünler # için ayakta.','# korner kazandı, savunma uzaklaştırdı.'];
@@ -307,7 +316,8 @@ function alt(n){if(n[0]=='=')return n.slice(1);const w=n.split(' '),k=w.length-1
   w[k]=(at(st.length-2)||at(st.length-1)||st)+sf;return w.join(' ')}
 
 /* ---------- oyuncu ve kulüp değerleri ---------- */
-const PR={K:a=>a.kal,D:a=>.6*a.def+.2*a.hiz+.2*a.pas,O:a=>.45*a.pas+.2*a.def+.2*a.sut+.15*a.hiz,F:a=>.55*a.sut+.3*a.hiz+.15*a.pas};
+const prf=w=>a=>{let s=0;for(const k in w)s+=w[k]*(a[k]??8);return s};
+const PR={K:prf(PRW.K),D:prf(PRW.D),O:prf(PRW.O),F:prf(PRW.F)};
 const ov=p=>Math.round(PR[p.pos](p.a));
 const eff=(p,pos)=>PR[pos](p.a)*(p.pos==pos?1:.8)*(.55+.45*p.cond/100)*(.95+.1*p.mor/100)*(.93+.07*Math.min(1,p.cw/10));
 const val=p=>{const o=PR[p.pos](p.a);let v=.15*1.4**(o-6);v*=p.age<21?1.6:p.age<24?1.35:p.age<28?1.1:p.age<31?.85:p.age<33?.55:.3;if(p.age<24)v*=1+.08*Math.max(0,p.pa-o);return Math.max(.02,r2(v))};
@@ -331,14 +341,33 @@ const sname=y=>`${y}/${String(y+1).slice(2)}`;
 const expTxt=e=>e>=15?'ligde kalmak':`ilk ${e}`;
 function wpick(a,f){let t=0;const w=a.map(x=>{const v=Math.max(0,f(x));t+=v;return v});if(!t)return null;let r=R()*t;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]}
 
+const ARCH={K:[{cik:1},{kal:1,cik:-1}],
+  D:[{mar:2,kaf:2,guc:2,hiz:-2,ort:-2},{hiz:2,ort:3,tek:1,kaf:-2,guc:-1},{pas:2,poz:2,viz:1,hiz:-1},{tkl:2,agr:3,cal:1,pas:-2}],
+  O:[{pas:2,viz:3,tek:2,tkl:-2,agr:-2},{tkl:3,agr:2,cal:2,viz:-2,fin:-2},{hiz:3,ort:3,tek:2,tkl:-3,kaf:-2},{dyn:2,cal:2,fin:2,uza:1,viz:-1}],
+  F:[{kaf:3,guc:3,hiz:-2,tek:-1},{fin:2,sog:2,poz:1,hiz:-1},{hiz:3,tek:2,kaf:-2,guc:-2},{tek:2,viz:2,uza:2,kaf:-1}]};
+/* rol dışı özellikler için mevkiye göre taban (hedef güce göre fark) */
+const OFF={K:{mar:-8,tkl:-8,kaf:-6,pas:-6,tek:-6,ort:-8,fin:-9,uza:-9,viz:-5,sog:-2,cal:-3,agr:-3,hiz:-4,dyn:-3,guc:-2},
+  D:{kal:-12,cik:-12,tek:-3,ort:-3,fin:-5,uza:-4,viz:-3,sog:-2,cal:-1,agr:-1,dyn:-1},
+  O:{kal:-12,cik:-12,mar:-3,kaf:-3,ort:-2,sog:-2,agr:-2,dyn:0,guc:-2},
+  F:{kal:-12,cik:-12,mar:-6,tkl:-5,pas:-2,ort:-2,uza:-1,cal:-2,agr:-2,dyn:-1}};
+const HINT={"Michael Owen": "hiz+5,fin+2,kaf-3,guc-3", "Thierry Henry": "hiz+5,tek+2,kaf-2", "Marc Overmars": "hiz+5,ort+3,kaf-4", "Harry Kewell": "hiz+3,tek+2,ort+2", "Ryan Giggs": "hiz+4,tek+3,ort+3,kaf-2", "Andriy Shevchenko": "hiz+3,fin+2", "Ailton": "hiz+3,fin+1,kaf-5", "Claudio López": "hiz+4,kaf-4", "Gerald Asamoah": "hiz+3,guc+3", "Nicolas Anelka": "hiz+4,tek+2,kaf-2", "Cafú": "hiz+4,dyn+4,ort+3,kaf-2", "Roberto Carlos": "hiz+5,uza+5,ort+3,kaf-3", "Gianluca Zambrotta": "hiz+3,dyn+2", "Bixente Lizarazu": "hiz+3,ort+2,kaf-3", "Ludovic Giuly": "hiz+4,tek+2,kaf-4", "Luís Figo": "tek+4,ort+4,hiz+2", "Raúl González": "fin+2,sog+3,poz+3,kaf-2", "Mário Jardel": "kaf+6,fin+3,hiz-3,tek-4", "Christian Vieri": "kaf+3,guc+5,fin+2", "Oliver Bierhoff": "kaf+6,guc+3,hiz-4,tek-3", "Carsten Jancker": "kaf+5,guc+5,hiz-3,tek-3", "Duncan Ferguson": "kaf+6,guc+4,hiz-3", "Emile Heskey": "guc+6,hiz+2,fin-2", "Jimmy Floyd Hasselbaink": "uza+5,guc+4,fin+2", "Hernán Crespo": "fin+3,kaf+2,poz+2", "Filippo Inzaghi": "poz+6,fin+3,guc-5,tek-2", "Gabriel Batistuta": "uza+4,guc+4,fin+2", "Alan Shearer": "kaf+4,guc+4,fin+3,hiz-3", "Zinédine Zidane": "tek+4,viz+3,tkl-6,agr+2", "Rivaldo": "uza+5,tek+3,tkl-5", "Rui Costa": "viz+4,pas+3,tkl-5", "Juan Sebastián Verón": "pas+4,viz+3,uza+3", "Francesco Totti": "viz+3,tek+3,uza+2,tkl-4", "Gheorghe Hagi": "uza+4,viz+3,tek+3,tkl-7,cal-5,hiz-3", "Juan Carlos Valerón": "viz+4,tek+4,tkl-5,guc-3", "Gaizka Mendieta": "pas+3,uza+3,dyn+3", "Djalminha": "tek+5,viz+3,tkl-6,cal-4", "Robert Pirès": "tek+3,viz+2,tkl-4", "Jay-Jay Okocha": "tek+6,uza+3,tkl-5", "Jari Litmanen": "viz+4,tek+3,hiz-3", "Alessandro Del Piero": "tek+4,uza+3,tkl-6", "David Beckham": "ort+6,uza+4,pas+3,hiz-2,tek-1", "Paul Scholes": "uza+5,poz+2,tkl-1", "Michael Ballack": "kaf+4,uza+3,guc+2", "Stefan Effenberg": "pas+3,agr+5,uza+2", "Patrick Vieira": "tkl+4,guc+5,dyn+3,fin-3", "Roy Keane": "tkl+4,agr+6,cal+4,fin-3", "Edgar Davids": "tkl+4,agr+5,cal+5,dyn+3,fin-4", "Claude Makélélé": "tkl+5,poz+3,cal+3,fin-6,uza-5", "Diego Simeone": "agr+7,tkl+3,cal+3", "Mauro Silva": "tkl+5,poz+4,fin-5", "Gennaro Gattuso": "tkl+5,agr+7,cal+6,tek-4,fin-5", "Jens Jeremies": "tkl+4,agr+4,cal+3", "Paolo Maldini": "hiz+4,poz+3,mar+2", "Alessandro Nesta": "hiz+4,tkl+3,poz+2", "Jaap Stam": "guc+6,mar+3,kaf+2", "Fabio Cannavaro": "hiz+4,tkl+3,kaf+2,guc+2", "Lilian Thuram": "hiz+4,guc+4", "Marcel Desailly": "guc+6,hiz+2", "Fernando Hierro": "kaf+4,uza+5,pas+3,hiz-3", "Sol Campbell": "guc+6,hiz+2,kaf+3", "Rio Ferdinand": "pas+3,hiz+3,tek+2", "Sami Hyypiä": "kaf+5,poz+3,hiz-3", "Paolo Montero": "agr+8,tkl+3", "Walter Samuel": "guc+6,kaf+3", "Roberto Ayala": "kaf+4,poz+3", "Siniša Mihajlović": "uza+6,ort+4,hiz-4", "Hakan Şükür": "kaf+5,fin+2,hiz-2,guc+2", "Emre Belözoğlu": "tek+3,pas+2,agr+4,tkl-1", "Sergen Yalçın": "tek+5,viz+4,uza+3,cal-6,dyn-4", "Rüştü Reçber": "cik+3", "Hasan Şaş": "hiz+3,tek+3,ort+2", "Okan Buruk": "cal+3,uza+2,pas+2"};
+const hintOf=n=>{const h=HINT[n];if(!h)return null;const o={};h.split(',').forEach(x=>{const m=x.match(/^(\w+)([+-]\d+)$/);o[m[1]]=+m[2]});return o};
+const PHY=['hiz','dyn','guc'];
+function mkAttrs(pos,qa,sp,age,arch,hint){
+  const a={},off=OFF[pos],ar=hint||ARCH[pos][arch%ARCH[pos].length],w=PRW[pos],nz=k=>(R()+R()+R()-1.5)*k;
+  ATT.forEach(([k])=>{let v;
+    if(PHY.includes(k))v=11+(qa-11)*.45+(ar[k]||0)+nz(2.6)-(k!='guc'?Math.max(0,age-29)*.5:0)+(k=='guc'?Math.min(0,age-21)*.4:0);
+    else if(k=='agr')v=8+gauss()*2.5+(ar[k]||0);
+    else if(MENT.includes(k))v=(w[k]!=null?qa-1:10+(qa-11)*.55)+(age-25)*.22+(ar[k]||0)+nz(1.8);
+    else v=(w[k]!=null&&w[k]>=.1?qa:w[k]!=null?qa-2:qa-3+(off[k]??0))+(ar[k]||0)+nz(sp*.8);
+    a[k]=clamp(Math.round(v),1,20)});
+  const adj=Object.keys(w).filter(k=>!PHY.includes(k));
+  for(let it=0;it<4;it++){const d=qa-PR[pos](a);if(Math.abs(d)<.5)break;const st=Math.sign(d)*Math.max(1,Math.round(Math.abs(d)*1.2));adj.forEach(k=>a[k]=clamp(a[k]+st,1,20))}
+  return a;
+}
 function mkPlayer(pos,q,t,age,nm,fx){
   age=age||ri(18,33);const qa=fx?q:q-(age<20?2:age<22?1:age>31?1:0),sp=fx?1.6:3.2;
-  const g=d=>clamp(Math.round(qa+(R()+R()+R()-1.5)*sp-d),1,20),lo=()=>ri(2,Math.max(3,Math.round(qa*.55)));
-  const a={kal:ri(1,4),def:lo(),pas:lo(),sut:lo(),hiz:lo(),dyn:clamp(Math.round(qa+gauss()*2),4,20)};
-  if(pos=='K'){a.kal=g(0);a.pas=ri(3,10);a.hiz=ri(4,12)}
-  else if(pos=='D'){a.def=g(0);a.hiz=g(1);a.pas=g(3)}
-  else if(pos=='O'){a.pas=g(0);a.def=g(3);a.sut=g(2);a.hiz=g(1)}
-  else{a.sut=g(0);a.hiz=g(1);a.pas=g(4)}
+  const a=mkAttrs(pos,fx?qa:qa+(R()+R()+R()-1.5)*1.2,sp,age,Math.floor(R()*4),nm&&hintOf(nm));
   const n=nm||(t>=0&&G.T[t]&&G.T[t].lg?lgName(G.T[t].lg):R()<.22?pick(FN[0])+' '+pick(FN[1]):pick(FIRST)+' '+pick(LAST));
   const p={id:G.P.length,n,pos,age,a,t,pa:0,wg:0,cw:20,cond:100,mor:70,inj:0,ban:0,apps:0,gls:0,ast:0,rs:0,yc:0,list:false};
   const o=ov(p);p.pa=clamp(o+(age<=19?ri(2,6):age<=21?ri(1,4):age<=23?ri(0,2):0),1,20);
@@ -383,15 +412,16 @@ function fixLU(ti){
 const WT={D:[1,1,1,1,.75,.5],O:[1,1,1,1,.9,.6],F:[1,1,.75,.6,.5]};
 const arK=v=>!v?0:v[1]<-6?1:v[1]>6?-1:0;
 function lines(ids,sl,st,home,ar){
-  const g={K:[],D:[],O:[],F:[]};let pas=0,dy=0,n=0,hA=0,nA=0,hD=0,nD=0,aA=0,aM=0,aD=0,fw=0;
+  const g={K:[],D:[],O:[],F:[]};let pas=0,dy=0,n=0,hA=0,nA=0,hD=0,nD=0,aA=0,aM=0,aD=0,fw=0,hav=0,nh=0,havD=0,ort=0,no=0,cal=0,agr=0,cik=8;
   ids.forEach((id,i)=>{if(id==null)return;const p=G.P[id],pos=sl[i],r=eff(p,pos);g[pos].push(r);
     const k=arK(ar&&ar[i]);if(k==1){if(pos=='D'){aA+=.3*r;aD-=.3*r;fw++}else if(pos=='O'){aA+=.3*r;aD-=.15*r;aM-=.1*r}}else if(k==-1){if(pos=='F'){aM+=.3*r;aA-=.35*r}else if(pos=='O'){aD+=.25*r;aA-=.25*r}}
-    if(pos!='K'){pas+=p.a.pas;dy+=p.a.dyn;n++}if(pos=='O'||pos=='F'){hA+=p.a.hiz;nA++}if(pos=='D'){hD+=p.a.hiz;nD++}});
+    const a=p.a;if(pos=='K')cik=a.cik??8;else{pas+=.6*a.pas+.4*(a.tek??a.pas);dy+=a.dyn;cal+=a.cal??10;agr+=a.agr??8;n++}
+    if(pos=='O'||pos=='F'){hA+=a.hiz;nA++;if(pos=='F'||arK(ar&&ar[i])==1){hav+=a.kaf??8;nh++}}if(pos=='D'||pos=='O'){ort+=a.ort??8;no++}if(pos=='D'){hD+=.7*a.hiz+.3*(a.poz??a.hiz);havD+=((a.kaf??8)+(a.guc??8))/2;nD++}});
   const sum=k=>g[k].sort((a,b)=>b-a).reduce((s,v,i)=>s+v*(WT[k][i]??.4),0),K=g.K[0]||2,Ds=sum('D'),Os=sum('O'),Fs=sum('F');
   let Def=1.5*K+Ds+.3*Os+aD,Mid=Os+.3*Ds+.25*Fs+aM,Att=Fs+.4*Os+.1*Ds+aA;
   if(g.D.length<4)Def*=.93;if(g.O.length<3)Mid*=.9;if(!g.F.length)Att*=.8;
   if(home){Att*=1.22;Mid*=1.12;Def*=1.05}
-  return{Def,Mid,Att,pas:n?pas/n:8,dy:n?dy/n:8,hA:nA?hA/nA:8,hD:nD?hD/nD:8,st,fw};
+  return{Def,Mid,Att,pas:n?pas/n:8,dy:n?dy/n:8,hA:nA?hA/nA:8,hD:nD?hD/nD:8,hav:nh?hav/nh:8,havD:nD?havD/nD:8,ort:no?ort/no:8,cal:n?cal/n:10,agr:n?agr/n:8,cik,st,fw};
 }
 function mods(L,ev){
   const i=S2I(L.st),m={Def:L.Def,Mid:L.Mid,Att:L.Att,open:1,cnt:1,oc:1,fat:1,ls:1},mul=o=>{for(const k in o)m[k]*=o[k]};
@@ -409,7 +439,7 @@ function mods(L,ev){
 const BO=.037,BC=.011,LS=.065;
 function rates(A,B,ev){
   const a=mods(A,ev),b=mods(B,ev);
-  const opp=(i,X,o,O)=>{if(i.pr)o.Mid*=clamp(.85+.015*(O.pas-8),.85,.98);
+  const opp=(i,X,o,O)=>{if(i.pr)o.Mid*=1-(1-clamp(.85+.015*(O.pas-8),.85,.98))*clamp(1+.06*(X.cal-11),.7,1.3);
     if(i.t==2){o.Mid*=.97;o.ls*=1.35}else if(i.t==1)o.Mid*=1.02;
     if(i.of){o.cnt*=clamp(1.07+.06*(O.hA-X.hD),.8,1.35);o.open*=.985}};
   opp(S2I(A.st),A,b,B);opp(S2I(B.st),B,a,A);
@@ -428,9 +458,9 @@ function bestIns(ids,sl,home,O,mode,noise,ar,start){
   if(noise&&R()<.25){const alt=[];for(const[k,,o]of INS)for(let v=0;v<o.length;v++)if(v!=cur[k]){const c={...cur,[k]:v};alt.push([insV(L,O,mode,c),c])}alt.sort((x,y)=>y[0]-x[0]);if(alt.length)cur=alt[0][1]}
   return cur;
 }
-const REF0={Def:82,Mid:70,Att:49,pas:11,dy:11,hA:11,hD:11,st:I0()};
+const REF0={Def:82,Mid:70,Att:49,pas:11,dy:11,hA:11,hD:11,hav:11,havD:11,ort:11,cal:11,agr:8,cik:11,st:I0()};
 function computeRef(){const L=G.T.map((T,i)=>i).filter(i=>G.T[i].div==1).map(i=>lines(G.T[i].lu,slots(G.T[i].f),I0(),false));
-  const r={...REF0};['Def','Mid','Att','pas','dy','hA','hD'].forEach(k=>r[k]=L.reduce((s,x)=>s+x[k],0)/L.length);G.ref=r}
+  const r={...REF0};['Def','Mid','Att','pas','dy','hA','hD','hav','havD','ort','cal','agr','cik'].forEach(k=>r[k]=L.reduce((s,x)=>s+x[k],0)/L.length);G.ref=r}
 function chooseForm(ti){const T=G.T[ti];let best=null;
   const O=G.ref||REF0;for(const f in FORMS){const lu=pickXI(ti,f),sl=slots(f),i=bestIns(lu,sl,false,O,'gd',false),v=pts(expG(lines(lu,sl,i,false),O));if(!best||v>best[0])best=[v,f,lu]}
   T.f=best[1];T.lu=best[2];
@@ -455,9 +485,12 @@ function news(s,b,x){G.news.unshift(Object.assign({l:`Sezon ${sname(G.season)} �
 const DEFK=new Set(['inj','ban','yc','gls','ast','apps','rs','pw','list','wo','fy','cw','hp0']);
 let saveWarned=false;
 function save(){if(!G||G.obs)return;if(M)G.lm=M;else delete G.lm;
-  try{localStorage.setItem(KEY,JSON.stringify(G,(k,v)=>(v===0||v===false||v==null)&&DEFK.has(k)?undefined:v))}
+  try{localStorage.setItem(KEY,JSON.stringify(G,(k,v)=>(v===0||v===false||v==null)&&DEFK.has(k)?undefined:k=='a'&&v&&typeof v=='object'&&v.kal!=null?ATT.map(([x])=>v[x]):v))}
   catch(e){if(!saveWarned){saveWarned=true;ask('Oyun kaydedilemedi: tarayıcının bu sayfaya ayırdığı depolama alanı doldu. Oynamaya devam edebilirsin ama sayfayı kapatırsan son ilerleme kaybolur.',null)}}}
-function unpack(g){g.P.forEach(p=>{if(!p.a)return;DEFK.forEach(k=>{if(p[k]==null)p[k]=k=='list'||k=='wo'?false:0})});return g}
+function upAttr(p){const o=p.a;if(o.mar!=null)return;const q=PR0[p.pos](o),a=mkAttrs(p.pos,q,1,p.age,p.id);
+  a.kal=p.pos=='K'?o.kal:a.kal;a.hiz=o.hiz;a.dyn=o.dyn;for(let it=0;it<3;it++){const d=Math.round(q-PR[p.pos](a));if(!d)break;for(const k in PRW[p.pos])a[k]=clamp(a[k]+d,1,20)}p.a=a;p.ap={};delete p.tf}
+const PR0={K:a=>a.kal,D:a=>.6*a.def+.2*a.hiz+.2*a.pas,O:a=>.45*a.pas+.2*a.def+.2*a.sut+.15*a.hiz,F:a=>.55*a.sut+.3*a.hiz+.15*a.pas};
+function unpack(g){g.P.forEach(p=>{if(!p.a)return;if(Array.isArray(p.a)){const o={};ATT.forEach(([k],i)=>o[k]=p.a[i]);p.a=o}upAttr(p);DEFK.forEach(k=>{if(p[k]==null)p[k]=k=='list'||k=='wo'?false:0})});return g}
 function load(){try{const s=localStorage.getItem(KEY);return s?unpack(JSON.parse(s)):null}catch(e){return null}}
 const userFx=()=>G.fx[G.wk].find(f=>f.h==G.u||f.a==G.u);
 const inWin=()=>G.wk<=2||(G.wk>=16&&G.wk<=18);
@@ -540,20 +573,22 @@ const sc=M=>`${G.T[M.t[0]].s} ${M.g[0]}-${M.g[1]} ${G.T[M.t[1]].s}`;
 const hm=(M,s)=>s==0&&!M.neu;
 function chance(M,s,say,k){
   const o=1-s,on=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null);
-  const W=k==2?{K:0,D:1,O:4,F:2}:k==1?{K:0,D:.3,O:2,F:6}:{K:0,D:.6,O:2,F:6};
-  const x=wpick(on,x=>{const a=G.P[x[0]].a;return W[x[1]]*(k==1?(a.sut+a.hiz)/2:a.sut)});if(!x)return;
-  const sp=G.P[x[0]],kid=M.lu[o][0],kp=kid!=null?G.P[kid]:null,kal=kp?kp.a.kal*(kp.pos=='K'?1:.4):2,su=sp.a.sut*(.6+.4*sp.cond/100);
+  const W=k==2?{K:0,D:1,O:4,F:2}:k==3?{K:0,D:1.6,O:1.4,F:5}:k==1?{K:0,D:.3,O:2,F:6}:{K:0,D:.6,O:2,F:6};
+  const x=wpick(on,x=>{const a=G.P[x[0]].a;return W[x[1]]*(k==2?a.uza:k==3?a.kaf:k==1?(a.fin+a.hiz)/2:a.fin)});if(!x)return;
+  const sp=G.P[x[0]],kid=M.lu[o][0],kp=kid!=null?G.P[kid]:null,kal=kp?(k==1?(kp.a.kal+kp.a.cik)/2:kp.a.kal)*(kp.pos=='K'?1:.4):2,A=sp.a,su=(k==2?A.uza:k==3?.8*A.kaf+.2*A.guc:.7*A.fin+.3*A.sog)*(.6+.4*sp.cond/100);
+  const dD=k==3?M.lu[o].filter((id,i)=>id!=null&&M.sl[o][i]=='D').map(id=>(G.P[id].a.kaf+G.P[id].a.guc)/2):[],hd=dD.length?dD.reduce((a,b)=>a+b,0)/dD.length:9;
   M.sh[s]++;
-  const pg=k==2?clamp(.035+(su-kal)*.006,.01,.09):clamp((k==1?.31:.25)+(su-kal)*.022,.08,.6);if(M.xg){M.xg[s]+=pg;M.ck[s][k]++}
+  const pg=k==2?clamp(.035+(su-kal)*.006,.01,.09):k==3?clamp(.2+(su-kal)*.012-(hd-11)*.015,.05,.42):clamp((k==1?.31:.25)+(su-kal)*.022,.08,.6);if(M.xg){M.xg[s]+=pg;M.ck[s][k]++}
   const T=G.T[M.t[s]].n;
   if(R()<pg){
     M.g[s]++;M.ot[s]++;sp.gls++;M.rt[sp.id]+=1.1;let as=null;
-    if(k!=2&&R()<.7){const a=wpick(on.filter(y=>y[0]!=sp.id),y=>({K:.2,D:1,O:4,F:2})[y[1]]*G.P[y[0]].a.pas);if(a){as=G.P[a[0]];as.ast++;M.rt[as.id]+=.6}}
+    if(k!=2&&R()<.7){const a=wpick(on.filter(y=>y[0]!=sp.id),y=>{const b=G.P[y[0]].a;return({K:.2,D:1,O:4,F:2})[y[1]]*(k==3?b.ort:(b.pas+b.viz)/2)});if(a){as=G.P[a[0]];as.ast++;M.rt[as.id]+=.6}}
     M.scorers.push([s,sp.n,M.min]);M.ke&&M.ke.push([s,'g',sp.n,M.min]);M.lu[o].forEach((id,i)=>{if(id!=null&&(i==0||M.sl[o][i]=='D'))M.rt[id]-=.25});
-    say&&say(`${k==1?'Hızlı hücum! ':''}GOL! ${sp.n} ${k==2?'uzaktan füzeyi gönderdi':pick(GOLS)}${as?` (asist: ${as.n})`:''}. ${sc(M)}`,'goal',s);
+    say&&say(`${k==1?'Hızlı hücum! ':''}GOL! ${sp.n} ${k==2?'uzaktan füzeyi gönderdi':k==3?pick(['ortaya kafayı vurdu, top ağlarda','yükseldi ve kafayla ağları sarstı','arka direkte kafayla bitirdi']):pick(GOLS.filter(x=>!x.includes('kafa')))}${as?` (asist: ${as.n})`:''}. ${sc(M)}`,'goal',s);
   }else{
     const r=R();
-    if(k==2){if(r<.35&&kp){M.ot[s]++;say&&say(`${sp.n} uzaktan şansını denedi, kaleci ${kp.n} rahat kontrol etti.`,'',s)}else say&&R()<.4&&say(`${sp.n} ceza sahası dışından vurdu, top auta gitti.`,'',s)}
+    if(k==3){if(r<.4&&kp){M.ot[s]++;say&&say(`Ortaya ${sp.n} kafayla vurdu, kaleci ${kp.n} topu kontrol etti.`,'',s)}else say&&R()<.6&&say(`${sp.n} ortaya yükseldi ama kafa vuruşu auta gitti.`,'',s)}
+    else if(k==2){if(r<.35&&kp){M.ot[s]++;say&&say(`${sp.n} uzaktan şansını denedi, kaleci ${kp.n} rahat kontrol etti.`,'',s)}else say&&R()<.4&&say(`${sp.n} ceza sahası dışından vurdu, top auta gitti.`,'',s)}
     else if(r<.42&&kp){M.ot[s]++;M.rt[kp.id]+=.25;say&&say(`${k==1?T+' kontra atağa çıktı. ':''}${sp.n} vurdu, kaleci ${kp.n} topu çıkardı.`,'',s)}
     else if(r<.52)say&&say(`${sp.n} vurdu, top direkten döndü!`,'',s);
     else if(r<.68)say&&say(`${sp.n} şut çekti, savunma bloke etti.`,'',s);
@@ -561,7 +596,7 @@ function chance(M,s,say,k){
   }
 }
 function card(M,s,red,say){
-  const c=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null&&x[1]!='K'),x=wpick(c,x=>({D:2.2,O:2,F:1.2})[x[1]]);if(!x)return;
+  const c=M.lu[s].map((id,i)=>[id,M.sl[s][i]]).filter(x=>x[0]!=null&&x[1]!='K'),x=wpick(c,x=>({D:2.2,O:2,F:1.2})[x[1]]*G.P[x[0]].a.agr/9);if(!x)return;
   const p=G.P[x[0]];if(!red&&M.yp.includes(p.id)){if(R()<.65)return;red=true}
   if(red){M.rc[s]++;M.ke&&M.ke.push([s,'r',p.n,M.min]);M.lu[s][M.lu[s].indexOf(p.id)]=null;p.ban=2;M.rt[p.id]-=1.5;const k=M.lu[s].filter(x=>x!=null).length;say&&say(`KIRMIZI KART! ${p.n} oyundan atıldı. ${G.T[M.t[s]].n} ${k} kişi kaldı.`,'red',s);if(!M.ai[s]&&say){M.pause=true;M.tac=true;say(`Oyun durdu. ${k} kişiyle yeni düzeni kur: oyuncuları sahada sürükleyerek yerleştir, gerekirse oyuncu değiştir.`,'ht',s)}}
   else{M.yc[s]++;M.yp.push(p.id);p.yc++;M.rt[p.id]-=.3;if(p.yc>=4){p.yc=0;p.ban=2}say&&say(`${p.n} sarı kart gördü.`,'',s)}
@@ -597,9 +632,9 @@ function step(M,say){
   /* skor etkisi: önde olan geri çekilir, geride olan yüklenir */
   if(M.min>=55){const d=M.g[0]-M.g[1];if(d){const ld=d>0?0:1,k=Math.min(Math.abs(d),2);Rt[ld].open*=1-.08*k;Rt[ld].cnt*=1+.06*k;Rt[1-ld].open*=1+.06*k}}M.pc+=Rt[0].poss;if(M.ph)M.ph.push(Math.round(Rt[0].poss*100)/100);if(M.ls)for(let s=0;s<2;s++)for(const k of['Def','Mid','Att'])M.ls[s][k]+=L[s][k];
   for(let s=0;s<2;s++){const r=Rt[s];
-    if(R()<r.open)chance(M,s,say,0);if(R()<r.cnt)chance(M,s,say,1);if(R()<r.ls)chance(M,s,say,2);
+    if(R()<r.open){const X=L[s],Y=L[1-s],hp=clamp(.16+.025*(X.ort-11)+.03*(X.hav-Y.havD)+(S2I(M.m[s]).p==3?.08:0),.06,.4);chance(M,s,say,R()<hp?3:0)}if(R()<r.cnt)chance(M,s,say,1);if(R()<r.ls)chance(M,s,say,2);
     const I=S2I(M.m[s]),J=S2I(M.m[1-s]);
-    if(R()<.02*(I.pr?1.25:1)*[1,.6,1.6][I.t])card(M,s,R()<.025,say);
+    if(R()<.02*(I.pr?1.25:1)*[1,.6,1.6][I.t]*clamp(1+.05*(L[s].agr-8),.75,1.35))card(M,s,R()<.025,say);
     if(R()<.0016*(I.pr?1.2:1)*(J.t==2?1.4:1))injure(M,s,say);
   }
   if(say&&R()<.05){const s=R()<Rt[0].poss?0:1;say(pick(FILL).replace('#',G.T[M.t[s]].n),'',s)}
@@ -731,7 +766,7 @@ function seasonEnd(){
       if(c.length&&R()<.6){const ti=pick(c);news(`${G.T[ti].n} seni istiyor`,`${G.T[ti].n} (itibar ${Math.round(G.T[ti].rp)}) yönetimi gelecek sezon için teknik direktör olmanı teklif ediyor. Yeni sezon başlamadan karar vermelisin.`,{job:ti})}}}
 }
 /* ---------- antrenman ve gelişim: özellikler hafta hafta değişir ---------- */
-const TRI=['Hafif','Normal','Yoğun'],TRF=[['Dengeli',[]],['Fizik',['hiz','dyn']],['Hücum',['sut','pas']],['Savunma',['def','kal']]];
+const TRI=['Hafif','Normal','Yoğun'],TRF=[['Dengeli',[]],['Fizik',['hiz','dyn','guc']],['Hücum',['fin','uza','tek','ort','kaf']],['Savunma',['mar','tkl','poz','kal','cik']],['Taktik',['poz','viz','pas','cal']]];
 const AGEG=a=>a<=18?2.1:a<=20?1.7:a<=22?1.3:a<=23?.9:a<=26?.4:a<=28?0:a<=30?-.45:a<=32?-.9:-1.5;
 const trOf=T=>T&&T.tr||{i:1,f:0};
 function trainWeek(){
@@ -744,8 +779,8 @@ function trainWeek(){
     else if(ag<0)g=ag/34*[1.1,1,.9][tr.i];
     if(!g)return;
     const fo=TRF[tr.f][1],mn=MAIN[p.pos],w={};let wm=0;
-    for(const k in p.a){let x=mn.includes(k)?1:k=='dyn'?.5:(k=='kal')!=(p.pos=='K')?.03:.2;
-      if(g<0)x=(k=='hiz'||k=='dyn')?(p.age>=29?2:1):mn.includes(k)?1:.3;else{if(fo.includes(k))x*=1.8;if(p.tf==k)x*=3}w[k]=x}
+    for(const k in p.a){let x=mn.includes(k)?1:k=='dyn'?.5:((k=='kal'||k=='cik')!=(p.pos=='K'))?.03:.2;
+      if(g<0)x=MENT.includes(k)?0:(k=='hiz'||k=='dyn'||k=='guc')?(p.age>=29?2:1):mn.includes(k)?1:.3;else{if(fo.includes(k))x*=1.8;if(p.tf==k)x*=3}w[k]=x}
     mn.forEach(k=>wm+=w[k]);p.ap=p.ap||{};
     for(const k in w){p.ap[k]=Math.round(((p.ap[k]||0)+g*mn.length*w[k]/wm)*500)/500;
       while(p.ap[k]>=1){p.ap[k]-=1;if(p.a[k]<20){p.a[k]++;(p.chg=p.chg||{})[k]=[1,wk]}}
@@ -798,11 +833,11 @@ function newGame(u,obs){
   DATA.forEach(([n,s,c1,c2,q,rp,ros],i)=>{G.T.push(mkTeam(n,s,c1,c2,rp,1));
     const L=ros.split(';').map(x=>x.split('|')).filter(([nm,,y])=>{const k=nm.replace('=','')+y;if(seen.has(k))return false;seen.add(k);return true});
     const cnt={D:0,O:0,F:0},tg={D:8,O:8,F:5};L.forEach(x=>{if(cnt[x[1]]!=null)cnt[x[1]]++});
-    L.forEach(([nm,pos,y,r])=>{if(pos=='?'){pos=['D','O','F'].sort((a,b)=>(tg[b]-cnt[b])-(tg[a]-cnt[a]))[0];cnt[pos]++}mkPlayer(pos,r?+r:q-1.5,i,2000-(1900+ +y),alt(nm),!!r)});
+    L.forEach(([nm,pos,y,r])=>{if(pos=='?'){pos=['D','O','F'].sort((a,b)=>(tg[b]-cnt[b])-(tg[a]-cnt[a]))[0];cnt[pos]++}mkPlayer(pos,r?+r:q-1.5,i,2000-(1900+ +y),nm.replace(/^=/,''),!!r)});
   });
   POOL.forEach(([n,s,c1,c2,q,rp])=>{const ti=G.T.length;G.T.push(mkTeam(n,s,c1,c2,rp,2));[['K',3],['D',7],['O',7],['F',5]].forEach(([pos,k])=>{for(let j=0;j<k;j++)mkPlayer(pos,q-(j<k/2?0:1.5),ti)})});
   EURO.forEach(([lg,,cl])=>cl.forEach(([n,s2,c1,c2,pts,ros])=>{const ti=G.T.length,T=mkTeam(n,s2,c1,c2,50,0);T.lg=lg;G.T.push(T);
-    ros.split(';').map(x=>x.split('|')).forEach(([nm,pos,y,r])=>{const k=nm+y;if(seen.has(k))return;seen.add(k);mkPlayer(pos,+r,ti,2000-(1900+ +y),alt(nm),true)});
+    ros.split(';').map(x=>x.split('|')).forEach(([nm,pos,y,r])=>{const k=nm+y;if(seen.has(k))return;seen.add(k);mkPlayer(pos,+r,ti,2000-(1900+ +y),nm,true)});
     const top=squad(ti).map(ov).sort((x,y)=>y-x).slice(0,14);T.q=r2(top.reduce((x,y)=>x+y,0)/top.length);T.rp=clamp(Math.round((T.q-8)*11+(pts-50)*.2),40,95);T.base=T.rp}));
   for(let j=0;j<15;j++)mkFA();foreignOpen();
   G.P.forEach(p=>{p.wg=p.t>=0&&G.T[p.t].div!=0?mwage(p,G.T[p.t].rp):0;if(p.t>=0)p.ct=G.season+(p.age>=32?0:p.age>=29?ri(0,1):ri(0,3))});
@@ -840,8 +875,12 @@ function detail(p){
     <p class="mut">Kulübün ve oyuncunun kabul edeceği en düşük rakamı bilmiyorsun; düşük teklife karşı teklif gelir. Bir transfer döneminde en fazla 3 teklif yapabilirsin.</p>${ng.msg?`<p class="tag" style="white-space:normal">${esc(ng.msg)}</p>`:''}`}`}
   return `<section class="card det"><div><p class="mut">${POS[p.pos]} · ${p.age} yaş · ${p.t>=0?esc(G.T[p.t].n):p.t==-3?'Yurtdışında bir kulüp':'Serbest'}</p><h2>${esc(p.n)}</h2>
     <p>Güç <b>${ov(p)}</b>/20 · Piyasa değeri ${money(val(p))} · Maaş ${p.t>=0?money(p.wg)+'/yıl':'–'} ${stat(p)}<br>Maç ${p.apps} · Gol ${p.gls} · Asist ${p.ast} · Ortalama ${avg(p)}<br>Kondisyon ${Math.round(p.cond)}% · Moral ${p.mor}${p.t>=0?` · Kulübe uyum ${Math.min(100,p.cw*10)}%`:''}</p>${act}</div>
-    <div>${ATT.map(([k,l])=>`<div class="att"><span>${l}</span><span class="bar"><i style="width:${p.a[k]*5}%"></i></span><b class="num">${p.a[k]}</b></div>`).join('')}</div></section>`;
+    <div>${attrGrid(p)}</div></section>`;
 }
+const acls=v=>v>=16?'a16':v>=13?'a13':v>=9?'a9':'a5';
+function attrGrid(p){const gr=p.pos=='K'?['K','Z','F']:['T','Z','F'],rc=recent(p,5),ch=Object.fromEntries(rc);
+  return `<div class="ag">${gr.map(g=>`<div><h4>${AGR[g]}</h4>${ATT.filter(x=>x[2]==g||(p.pos=='K'&&g=='K'&&false)).map(([k,l])=>`<div class="ar ${PRW[p.pos][k]!=null?'key':''}"><span>${l}</span><b class="${acls(p.a[k])}">${ch[k]?(ch[k][0]>0?'<i class="up">▲</i>':'<i class="dn">▼</i>'):''}${p.a[k]}</b></div>`).join('')}</div>`).join('')}</div>
+  <p class="mut" style="font-size:13px;margin:6px 0 0">Altı çizili özellikler bu mevkinin gücünü belirler. 16+ çok iyi, 13–15 iyi, 9–12 orta, 8 ve altı zayıf.</p>`}
 function whyLong(p,w){const T=G.T[G.u];return({
   'Dönem kapalı':winText(),
   'Satılık değil':p.t>=0&&squad(p.t).length<=20?'Kulübünün kadrosu dar; oyuncu bırakmıyor.':'Kulübünün en önemli oyuncularından; satılık değil. Kulüp mali sıkıntıya girerse ya da oyuncuyu listeye koyarsa durum değişebilir.',
@@ -849,9 +888,13 @@ function whyLong(p,w){const T=G.T[G.u];return({
   'Nakit yetmiyor':`Kasada ${money(T.cash)} var.`,'Maaş limiti':`Bu maaşla toplam maaş yükü ${money(wageBill(G.u)+wageDemand(p,G.u))} olur; yönetimin sınırı ${money(cap(T))}.`,'Kadro dolu':'Kadro 30 oyuncuyla sınırlı.'})[w]||w}
 const at=(v,p,k)=>{const c=p&&p.chg&&p.chg[k]&&G.season*100+G.wk-p.chg[k][1]<5?p.chg[k][0]:0;return `<td class="num ${v>=15?'ah':v<=7?'al':''}">${c>0?'<i class="up">▲</i>':c<0?'<i class="dn">▼</i>':''}${v}</td>`};
 function vSquad(){
-  const T=G.T[G.u],sq=sortSq(squad(G.u)),d=pDet!=null?G.P[pDet]:null,rm=roleMap(G.u);
-  return `${d&&d.t==G.u?detail(d):''}<section class="card"><h2>Kadro <span class="mut" style="font-size:22px">${sq.length} oyuncu · maaş ${money(wageBill(G.u))}/yıl</span></h2><p class="mut">Ayrıntı için oyuncu adına dokun. Özellikler 1–20 arasıdır.</p><div class="scroll"><table><thead><tr><th>Poz</th><th>Oyuncu</th><th class="num">Yaş</th><th class="num">Kal</th><th class="num">Sav</th><th class="num">Pas</th><th class="num">Şut</th><th class="num">Hız</th><th class="num">Day</th><th class="num">Güç</th><th>Kondisyon</th><th class="num">Moral</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Ort.</th><th class="num">Maaş</th><th>Sözleşme</th><th>Rol</th><th class="num">Değer</th><th>Durum</th></tr></thead><tbody>
-  ${sq.map(p=>`<tr><td>${pb(p.pos)}</td><td><button class="lnk" data-a="det" data-x="${p.id}">${esc(p.n)}</button></td><td class="num">${p.age}</td>${ATT.map(([k])=>at(p.a[k],p,k)).join('')}<td class="num"><b>${ov(p)}</b></td><td>${cbar(p.cond)}</td><td class="num">${p.mor}</td><td class="num">${p.apps}</td><td class="num">${p.gls}</td><td class="num">${avg(p)}</td><td class="num">${money(p.wg)}</td><td>${p.ct!=null?(p.ct<=G.season?'<b>'+sname(p.ct)+'</b>':sname(p.ct)):'–'}</td><td>${p.age<=20?'Genç':ROLE[rm[p.id]??2]}</td><td class="num">${money(val(p))}</td><td>${stat(p)}${T.lu.includes(p.id)?' <span class="tag g">İlk 11</span>':''}</td></tr>`).join('')}
+  const T=G.T[G.u],sq=sortSq(squad(G.u)),d=pDet!=null?G.P[pDet]:null,rm=roleMap(G.u),cols=sqv=='G'?null:ATT.filter(x=>x[2]==sqv||(sqv=='T'&&x[2]=='K'));
+  const head=cols?cols.map(([k,l])=>`<th class="num" title="${l}">${l.length>7?l.slice(0,6)+'.':l}</th>`).join(''):'<th class="num">Güç</th><th>Kondisyon</th><th class="num">Moral</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Ort.</th><th class="num">Maaş</th><th>Sözleşme</th><th>Rol</th><th class="num">Değer</th><th>Durum</th>';
+  const row=p=>cols?cols.map(([k])=>at(p.a[k],p,k)).join('')+`<td class="num"><b>${ov(p)}</b></td>`:`<td class="num"><b>${ov(p)}</b></td><td>${cbar(p.cond)}</td><td class="num">${p.mor}</td><td class="num">${p.apps}</td><td class="num">${p.gls}</td><td class="num">${avg(p)}</td><td class="num">${money(p.wg)}</td><td>${p.ct!=null?(p.ct<=G.season?'<b>'+sname(p.ct)+'</b>':sname(p.ct)):'–'}</td><td>${p.age<=20?'Genç':ROLE[rm[p.id]??2]}</td><td class="num">${money(val(p))}</td><td>${stat(p)}${T.lu.includes(p.id)?' <span class="tag g">İlk 11</span>':''}</td>`;
+  return `${d&&d.t==G.u?detail(d):''}<section class="card"><h2>Kadro <span class="mut" style="font-size:22px">${sq.length} oyuncu · maaş ${money(wageBill(G.u))}/yıl</span></h2>
+  <div class="row">${[['G','Genel'],['T','Teknik'],['Z','Zihinsel'],['F','Fiziksel']].map(([k,l])=>`<button data-a="sqv" data-x="${k}" aria-pressed="${sqv==k}">${l}</button>`).join('')}</div>
+  <p class="mut">Ayrıntı için oyuncu adına dokun. Özellikler 1–20 arasıdır; ▲▼ son haftalardaki değişimi gösterir.</p><div class="scroll"><table><thead><tr><th>Poz</th><th>Oyuncu</th><th class="num">Yaş</th>${head}${cols?'<th class="num">Güç</th>':''}</tr></thead><tbody>
+  ${sq.map(p=>`<tr><td>${pb(p.pos)}</td><td><button class="lnk" data-a="det" data-x="${p.id}">${esc(p.n)}</button></td><td class="num">${p.age}</td>${row(p)}</tr>`).join('')}
   </tbody></table></div></section>`;
 }
 function balHtml(L,lbl){return `${lbl?`<p style="margin:10px 0 4px"><b>${esc(lbl)}</b></p>`:''}${[['Def','Savunma'],['Mid','Orta saha'],['Att','Hücum']].map(([k,l])=>{const v=idx(L,k);return `<div class="att"><span>${l}</span><span class="bar"><i style="width:${clamp(v/1.6,2,100)}%;background:${v>=105?'var(--g2)':v>=95?'var(--y)':'var(--r)'}"></i></span><b class="num">${v}</b></div>`}).join('')}`}
@@ -924,8 +967,8 @@ function vTrain(){
   const ch=[];sq.forEach(p=>recent(p,8).forEach(([k,v])=>ch.push([p,k,v])));ch.sort((a,b)=>b[2][1]-a[2][1]);
   return `<div class="tgrid"><section class="ins"><h2>Takım antrenmanı</h2>${opt('Yoğunluk',TRI,tr.i,'i')}${opt('Odak',TRF.map(x=>x[0]),tr.f,'f')}
     <div class="insd"><p>${['Hafif: gelişim yavaşlar, oyuncular maçlar arasında daha çok dinlenir, antrenman sakatlığı nadirdir.','Normal: dengeli gelişim ve dinlenme.','Yoğun: gençler daha hızlı gelişir, yaşlıların düşüşü yavaşlar; ama kondisyon geç toparlanır ve antrenman sakatlığı riski iki katından fazla artar.'][tr.i]}</p>
-    <p>${['Dengeli: her oyuncu kendi mevkisinin ana özelliklerine çalışır.','Fizik: hız ve dayanıklılık öne çıkar.','Hücum: şut ve pas öne çıkar.','Savunma: savunma ve kalecilik öne çıkar.'][tr.f]} Mevki dışı özelliğe ağırlık vermek genel gücü daha yavaş artırır.</p></div></section>
-  <section class="card"><h2>Gelişim nasıl işler</h2><p style="margin-top:0">Özellikler sezon içinde hafta hafta değişir. Gelişimi belirleyen şeyler:</p><ul><li><b>Yaş:</b> 23 yaşına kadar hızlı, 27'ye kadar yavaş gelişir; 29'dan sonra önce hız ve dayanıklılık düşer.</li><li><b>Potansiyel:</b> her oyuncunun gizli bir tavanı var; yaklaştıkça gelişim yavaşlar.</li><li><b>Forma:</b> düzenli oynayan ve iyi puan alan oyuncu en hızlı gelişir; yedekte bekleyen genç yavaş gelişir. Genç ve iyi oynayan oyuncunun tavanı yükselebilir.</li><li><b>Antrenman ve tesisler:</b> tesis puanın <b>${Math.round(T.base)}/100</b>; gelişim hızını %${Math.round(q-100)>=0?'+':''}${q-100} etkiliyor. Kasa fazlası tesislere yatırıldıkça artar.</li><li><b>Moral.</b></li></ul><p class="mut">Rakip kulüpler aynı kurallarla, normal yoğunlukta çalışır.</p></section></div>
+    <p>${['Dengeli: her oyuncu kendi mevkisinin ana özelliklerine çalışır.','Fizik: hız, dayanıklılık ve güç öne çıkar.','Hücum: bitiricilik, uzaktan şut, teknik, orta ve kafa vuruşu öne çıkar.','Savunma: markaj, top kapma, pozisyon alma ve kalecilik öne çıkar.','Taktik: pozisyon alma, vizyon, pas ve çalışkanlık öne çıkar.'][tr.f]} Mevki dışı özelliğe ağırlık vermek genel gücü daha yavaş artırır.</p></div></section>
+  <section class="card"><h2>Gelişim nasıl işler</h2><p style="margin-top:0">Özellikler sezon içinde hafta hafta değişir. Gelişimi belirleyen şeyler:</p><ul><li><b>Yaş:</b> 23 yaşına kadar hızlı, 27'ye kadar yavaş gelişir; 29'dan sonra önce hız, dayanıklılık ve güç düşer. Zihinsel özellikler yaşla düşmez.</li><li><b>Potansiyel:</b> her oyuncunun gizli bir tavanı var; yaklaştıkça gelişim yavaşlar.</li><li><b>Forma:</b> düzenli oynayan ve iyi puan alan oyuncu en hızlı gelişir; yedekte bekleyen genç yavaş gelişir. Genç ve iyi oynayan oyuncunun tavanı yükselebilir.</li><li><b>Antrenman ve tesisler:</b> tesis puanın <b>${Math.round(T.base)}/100</b>; gelişim hızını %${Math.round(q-100)>=0?'+':''}${q-100} etkiliyor. Kasa fazlası tesislere yatırıldıkça artar.</li><li><b>Moral.</b></li></ul><p class="mut">Rakip kulüpler aynı kurallarla, normal yoğunlukta çalışır.</p></section></div>
   <section class="card" style="margin-top:16px"><h2>Oyuncular</h2><div class="scroll"><table><thead><tr><th>Poz</th><th>Oyuncu</th><th class="num">Yaş</th><th class="num">Güç</th><th class="num">Bu sezon</th><th>Antrenörün görüşü</th><th>Kondisyon</th><th>Bireysel çalışma</th></tr></thead><tbody>
   ${sq.map(p=>{const d=ov(p)-(p.ov0??ov(p));return `<tr><td>${pb(p.pos)}</td><td><button class="lnk" data-a="pinfo" data-x="${p.id}">${esc(p.n)}</button></td><td class="num">${p.age}</td><td class="num"><b>${ov(p)}</b></td><td class="num ${d>0?'ah':d<0?'neg':''}">${d>0?'+'+d:d<0?d:'–'}</td><td>${potTxt(p)}</td><td>${cbar(p.cond)}</td><td><select data-c="tf" data-id="${p.id}" aria-label="${esc(p.n)} bireysel çalışma"><option value="">Mevkisine göre</option>${ATT.map(([k,l])=>`<option value="${k}" ${p.tf==k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>
   <p class="mut">Bireysel çalışma seçilen özelliğe daha çok ağırlık verir. Örneğin hızlı ama şutu zayıf bir forvetin şutuna ya da mevki değiştirecek bir oyuncunun yeni mevkisinin özelliğine çalıştırabilirsin.</p></section>
@@ -1018,6 +1061,7 @@ function scout(Lm,Lo,O,T){const N=[],f1=x=>x.toFixed(1).replace('.',',');
   if(ts.pr&&Lm.dy<11)N.push(`Dayanıklılığımız (${f1(Lm.dy)}) pres için düşük; ikinci yarıda düşüş yaşayabiliriz.`);
   if(ts.p==1&&Lm.pas<10.5)N.push(`Pas ortalamamız (${f1(Lm.pas)}) kısa pas oyunu için zayıf.`);
   if(ts.of&&Lo.hA>Lm.hD+1)N.push(`Rakip forvetler savunmamızdan hızlı (${f1(Lo.hA)} / ${f1(Lm.hD)}); ofsayt taktiği ters tepebilir.`);
+  if(Lo.havD<Lm.hav-1.5)N.push(`Rakip stoperler hava toplarında zayıf (${f1(Lo.havD)}); ortalar ve uzun top işe yarayabilir.`);else if(Lo.havD>Lm.hav+2)N.push(`Rakip stoperler hava toplarında güçlü (${f1(Lo.havD)}); ortadan çok yerden oynamak daha iyi olabilir.`);
   if(!N.length)N.push('Belirgin bir zaaf ya da üstünlük görünmüyor.');return N}
 function mTop(h,a,g){const b=i=>`<div class="mt" style="background:${G.T[i].c1};color:${G.T[i].c2}">${esc(G.T[i].n)}</div>`;return `<div class="mtop">${b(h)}<div class="msc" id="sc0">${g?g[0]:'–'}</div>${b(a)}<div class="msc" id="sc1">${g?g[1]:'–'}</div></div>`}
 function vPre(){
@@ -1172,17 +1216,29 @@ function pCard(){
   const mpos=M&&M.side&&p.id in M.side?(()=>{const s=M.side[p.id],i=M.lu[s].indexOf(p.id);return i>=0?M.sl[s][i]:null})():null,cur=mpos||(own?slots(G.T[G.u].f)[G.T[G.u].lu.indexOf(p.id)]:null);
   return `<div class="card pc" role="dialog" aria-label="${esc(p.n)}"><div class="row" style="margin:0;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div><p class="mut" style="margin:0">${POS[p.pos]} · ${p.age} yaş · ${p.t>=0?esc(G.T[p.t].n):p.t==-3?'Yurtdışı':'Serbest'}</p><h3 style="margin:2px 0 0">${esc(p.n)}</h3></div><button data-a="pclose" aria-label="Kapat" style="flex:none;min-width:44px;padding:0">✕</button></div>
   <p style="margin:8px 0">Güç <b>${ov(p)}</b>/20${cur?` · ${cur} mevkisinde verim <b>${Math.round(eff(p,cur))}</b>${cur!=p.pos?' <span class="tag r">mevkisi dışında</span>':''}`:''}${inM?` · Maç puanı <b>${f1(M.rt[p.id])}</b>`:''}</p>
-  ${ATT.map(([k,l])=>`<div class="att"><span>${l}</span><span class="bar"><i style="width:${p.a[k]*5}%"></i></span><b class="num">${p.a[k]}</b></div>`).join('')}
+  ${attrGrid(p)}
   <p style="margin:8px 0 0">${own?`Antrenörün görüşü: <b>${potTxt(p)}</b>${p.tf?` · Bireysel çalışma: ${ATT.find(a=>a[0]==p.tf)[1]}`:''}<br>`:''}Kondisyon ${cbar(p.cond)} ${Math.round(p.cond)}% · Moral ${p.mor}${own?` · Mutluluk ${Math.round(p.hp??70)}`:''}<br>Maç ${p.apps} · Gol ${p.gls} · Asist ${p.ast} · Ort. ${avg(p)}${p.t>=0&&p.ct!=null?`<br>Sözleşme ${sname(p.ct)} sonuna kadar · Maaş ${money(p.wg)}`:''} ${stat(p)}</p>
   ${sel?'<p class="mut" style="margin:8px 0 0">Seçili. Taşımak için gideceği yere dokun.</p>':''}${M?'':`<div class="row" style="margin-bottom:0"><button data-a="pfull">Tüm ayrıntılar</button></div>`}</div>`;
 }
 function renderCard(){let c=$('#pcard');if(!c){c=document.createElement('div');c.id='pcard';document.body.appendChild(c)}c.innerHTML=pCard()}
+/* tablolar: başlığa tıklayınca sıralama (tekrar tıklayınca ters) */
+const sorts={};
+function cellVal(t){t=t.replace(/[▲▼]/g,'').trim();if(PORD[t]!=null&&t.length==1)return PORD[t];
+  let m=t.match(/^(−?)€([\d,]+)(M|K)$/);if(m){const v=parseFloat(m[2].replace(',','.'))*(m[3]=='M'?1:.001);return m[1]?-v:v}
+  m=t.match(/^(\d{4})\/\d{2}/);if(m)return +m[1];m=t.match(/^%?([−-]?\d+(?:[.,]\d+)?)%?(\s|$)/);if(m)return parseFloat(m[1].replace('−','-').replace(',','.'));return null}
+function applySort(tb,col,dir){const body=tb.tBodies[0];if(!body)return;const v=r=>r.cells[col]?r.cells[col].textContent:'';
+  [...body.rows].sort((a,b)=>{const x=v(a),y=v(b),nx=cellVal(x),ny=cellVal(y);return dir*(nx!=null&&ny!=null?nx-ny:nx!=null?-1:ny!=null?1:x.localeCompare(y,'tr'))}).forEach(r=>body.appendChild(r));
+  [...tb.tHead.rows[0].cells].forEach((th,i)=>th.dataset.s=i==col?(dir>0?'asc':'desc'):'')}
+function initSorts(){V.querySelectorAll('table').forEach((tb,i)=>{if(!tb.tHead||!tb.tBodies[0]||tb.tBodies[0].rows.length<2)return;tb.classList.add('sortable');const k=view+':'+sqv+':'+i;tb.dataset.sk=k;if(sorts[k])applySort(tb,...sorts[k])})}
+document.addEventListener('click',e=>{const th=e.target.closest('table.sortable thead th');if(!th||e.target.closest('button,select,input,a'))return;
+  const tb=th.closest('table'),col=th.cellIndex,k=tb.dataset.sk,cur=sorts[k],first=tb.tBodies[0].rows[0],num=first&&first.cells[col]&&cellVal(first.cells[col].textContent)!=null;
+  const dir=cur&&cur[0]==col?-cur[1]:(num?-1:1);sorts[k]=[col,dir];applySort(tb,col,dir)});
 function render(){
   if(view!=lastV){if(lastV&&!noPush&&!['start','match','pre','season','over'].includes(lastV)&&view!='start'&&view!='match')vh.push(lastV);if(vh.length>30)vh.shift();noPush=false;lastV=view}
   head();if(view=='start'){vStart();V.innerHTML='';pInfo=null;renderCard();return}
   const f={training:vTrain,inbox:vInbox,squad:vSquad,tactics:vTac,fixtures:vFx,table:vTable,transfers:vTr,club:vClub,menu:vMenu,season:vSeason,pre:vPre,match:vMatch,over:vOver}[view];
   const T=G.T[G.u],BT={inbox:'Gelen kutusu',squad:T.n+' Kadro',tactics:T.n+' Taktik',training:T.n+' Antrenman',fixtures:T.n+' Fikstür',table:'1. Lig',transfers:'Transfer piyasası',club:T.n,menu:'Oyun seçenekleri',season:'Sezon sonu',over:'Görevine son verildi'}[view],g=$('#go');
-  V.innerHTML=(BT?`<h1 class="ban">${esc(BT)}</h1>`:'')+f()+(view=='match'?'':`<div class="bbar"><button data-a="back" ${vh.length&&!G.dead?'':'disabled'}>Geri</button><button data-a="gonext" ${g.disabled?'disabled':''}>${esc(g.textContent)}</button></div>`);if(view=='match')updMatch();renderCard();
+  V.innerHTML=(BT?`<h1 class="ban">${esc(BT)}</h1>`:'')+f()+(view=='match'?'':`<div class="bbar"><button data-a="back" ${vh.length&&!G.dead?'':'disabled'}>Geri</button><button data-a="gonext" ${g.disabled?'disabled':''}>${esc(g.textContent)}</button></div>`);if(view=='match')updMatch();initSorts();renderCard();
 }
 let dlgOk=null;
 function ask(t,fn){$('#dlgT').textContent=t;$('#dlg').hidden=false;dlgOk=fn;$('#dlgY').textContent=fn?'Evet':'Tamam';$('#dlgN').hidden=!fn;$('#dlgY').focus()}
@@ -1204,6 +1260,7 @@ function act(a,x){
     case 'pclose':pInfo=null;sel=null;break;
     case 'pfull':{const p=G.P[pInfo];pInfo=null;sel=null;pDet=p.id;view=p.t==G.u?'squad':'transfers';scrollTo(0,0);break}
     case 'amode':amode=!amode;break;
+    case 'sqv':sqv=x;break;
     case 'mtac':M.tac=!M.tac;if(M.tac&&!M.pause){M.pause=true;clearTimeout(timer)}save();break;
     case 'auto':autoPick(G.u);T.bn=[];fixBench(G.u,true);sel=null;save();break;
     case 'trn':{const[k,v]=x.split(':');T.tr={...trOf(T),[k]:+v};save();break}
@@ -1304,7 +1361,7 @@ V.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const T=
   else if(c=='fxw')fxw=+e.target.value;else if(c=='clen')cLen=+e.target.value;else if(c=='tpos')tf.pos=e.target.value;else if(c=='tlg')tf.lg=e.target.value;else if(c=='tfit')tf.fit=e.target.checked;else return;render()});
 V.addEventListener('input',e=>{if(e.target.dataset.c=='tq'){tf.q=e.target.value;const p=e.target.selectionStart;render();const i=V.querySelector('[data-c=tq]');i.focus();i.setSelectionRange(p,p)}});
 /* test kancası: yalnızca denge testleri için */
-window.__mm={trainWeek,PR,bestIns,I0,S2I,insTxt,INS,mods,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,expG,rates,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
+window.__mm={ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,mods,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,expG,rates,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
 render();
 }
 </script>
