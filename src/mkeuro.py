@@ -33,28 +33,52 @@ CL={ # gerçek ad: (oyundaki ad, kısa, renk1, renk2)
 'EA Guingamp':('Guingamp','GNG','#e2001a','#111111'),'ESTAC Troyes':('Şampanya','ŞMP','#0055a4','#ffffff'),'FC Metz':('Lorraine','LRN','#8b1c31','#ffffff'),
 'AS Saint-Étienne':('Loire Yeşil','LRY','#009639','#ffffff'),'RC Strasbourg':('Alsas','ALS','#0055a4','#ffffff'),'Toulouse FC':('Toulouse','TLS','#5b2d8e','#ffffff')}
 PTS={'Atalanta':44,'Bologna FC':43,'Brescia Calcio':44,'ACF Fiorentina':43,'AC Perugia':42,'AC Milan':49,'Inter':51,'Parma AC':56}
-KEEP={'Rio Ferdinand':'West Ham United','Steve Staunton':'Liverpool FC','Alun Armstrong':'Middlesbrough FC','Chris Makin':'Sunderland AFC','Matty Jones':'Leeds United',
+KEEP={'Jesper Grønkjær':'AFC Ajax','Dmitriy Alenichev':'FC Porto','Mark Burchill':'Celtic FC','Andrey Kanchelskis':'Rangers FC','Martín Palermo':'Boca Juniors','Rio Ferdinand':'West Ham United','Steve Staunton':'Liverpool FC','Alun Armstrong':'Middlesbrough FC','Chris Makin':'Sunderland AFC','Matty Jones':'Leeds United',
 'Billy McKinlay':'Bradford City','Jordi Cruyff':'CD Alavés','Robbie Keane':'Inter','Pauleta':'Girondins Bordeaux','Stéphane Dalmat':'Paris Saint-Germain',
 'Kaba Diawara':'Paris Saint-Germain','Tomasz Kłos':'AJ Auxerre','Sebastien Schemmel':None}
 DROP={'Oktay Derelioğlu','Erol Bulut','Sebastien Schemmel'}
+import re as _re
+REAL={'Lazio Roma':'Lazio','Espanyol Barcelona':'Espanyol','Olympique Lyon':'Lyon','Olympique Marseille':'Marseille','Girondins Bordeaux':'Bordeaux','Stade Rennes':'Rennes','ESTAC Troyes':'Troyes',
+ 'FC Köln':'1. FC Köln','FC Kaiserslautern':'1. FC Kaiserslautern','Club Brugge KV':'Club Brugge','Sporting CP':'Sporting CP','PSV Eindhoven':'PSV Eindhoven','Paris Saint-Germain':'Paris Saint-Germain'}
+def real(n):
+    if n in REAL:return REAL[n]
+    n=_re.sub(r'^(FC|AS|AC|ACF|SSC|US|RC|CS|SC|EA|AJ|CD|CA|RCD|UD|SL|RSC|AFC) ','',n);return _re.sub(r' (FC|CF|AC|AFC|Calcio|OSC|KV)$','',n)
+SHORT={'Arsenal FC':'ARS','Aston Villa':'AVL','Bradford City':'BRC','Charlton Athletic':'CHA','Chelsea FC':'CHE','Coventry City':'COV','Derby County':'DER','Everton FC':'EVE','Ipswich Town':'IPS','Leeds United':'LEE','Leicester City':'LEI','Liverpool FC':'LIV','Manchester City':'MCI','Manchester United':'MUN','Middlesbrough FC':'MID','Newcastle United':'NEW','Southampton FC':'SOU','Sunderland AFC':'SUN','Tottenham Hotspur':'TOT','West Ham United':'WHU',
+'Real Madrid':'RMA','FC Barcelona':'BAR','Deportivo La Coruña':'DEP','Valencia CF':'VAL','RCD Mallorca':'MLL','Celta Vigo':'CEL','Villarreal CF':'VIL','Málaga CF':'MLG','Espanyol Barcelona':'ESP','CD Alavés':'ALA','Athletic Bilbao':'ATH','CA Osasuna':'OSA','CD Numancia':'NUM','Racing Santander':'RAC','Rayo Vallecano':'RAY','Real Oviedo':'OVI','Real Sociedad':'RSO','Real Valladolid':'VLL','Real Zaragoza':'ZAR','UD Las Palmas':'LPA',
+'AS Roma':'ROM','Juventus':'JUV','Lazio Roma':'LAZ','Parma AC':'PAR','Inter':'INT','AC Milan':'MİL','Atalanta':'ATA','Bologna FC':'BOL','AC Perugia':'PER','ACF Fiorentina':'FİO','AS Bari':'BRİ','Brescia Calcio':'BRE','Hellas Verona':'VER','Reggina Calcio':'REG','SSC Napoli':'NAP','Udinese Calcio':'UDİ','US Lecce':'LEC','Vicenza Calcio':'VİC',
+'Bayern München':'BAY','FC Schalke 04':'S04','Borussia Dortmund':'BVB','Bayer Leverkusen':'LEV','Hertha BSC':'BSC','SC Freiburg':'SCF','VfL Wolfsburg':'WOB','Werder Bremen':'SVW','FC Kaiserslautern':'FCK','FC Köln':'KOE','Eintracht Frankfurt':'SGE','Energie Cottbus':'COT','Hamburger SV':'HSV','Hansa Rostock':'HRO','SpVgg Unterhaching':'UNT','TSV 1860 München':'TSV','VfB Stuttgart':'VFB','VfL Bochum':'BOC',
+'FC Nantes':'NAN','Olympique Lyon':'OL','Lille OSC':'LOSC','Girondins Bordeaux':'BDX','CS Sedan':'SED','Paris Saint-Germain':'PSG','Stade Rennes':'REN','SC Bastia':'BAS','AS Monaco':'ASM','Olympique Marseille':'OM','AJ Auxerre':'AJA','RC Lens':'RCL','EA Guingamp':'EAG','ESTAC Troyes':'TRO','FC Metz':'MET','AS Saint-Étienne':'ASSE','RC Strasbourg':'RCS','Toulouse FC':'TFC',
+'AFC Ajax':'AJX','PSV Eindhoven':'PSV','Feyenoord':'FEY','FC Porto':'FCP','SL Benfica':'SLB','Sporting CP':'SCP','Celtic FC':'CLT','Rangers FC':'RFC','RSC Anderlecht':'AND','Club Brugge KV':'CLB','Olympiakos':'OLY','Panathinaikos':'PAO','Spartak Moskova':'SPM','Dinamo Kiev':'DİN','River Plate':'RİV','Boca Juniors':'BJR','São Paulo FC':'SAO','Flamengo':'FLA','Atlético Madrid':'ATM',
+'Grêmio':'GRE','Santos':'SAN','Malmö FF':'MFF','FC Groningen':'GRO','Le Mans':'LMU','Chmel Blšany':'BLŠ','Sevilla FC':'SEV'}
+COL={'AFC Ajax':('#ffffff','#d2122e'),'PSV Eindhoven':('#ed1c24','#ffffff'),'Feyenoord':('#ed1c24','#ffffff'),'FC Porto':('#003893','#ffffff'),'SL Benfica':('#e2001a','#ffffff'),'Sporting CP':('#008057','#ffffff'),'Celtic FC':('#018749','#ffffff'),'Rangers FC':('#1b458f','#ffffff'),'RSC Anderlecht':('#5b2d8e','#ffffff'),'Club Brugge KV':('#0a5fac','#111111'),'Olympiakos':('#e2001a','#ffffff'),'Panathinaikos':('#007a3d','#ffffff'),'Spartak Moskova':('#d00027','#ffffff'),'Dinamo Kiev':('#ffffff','#0057a8'),'River Plate':('#ffffff','#e2001a'),'Boca Juniors':('#103f79','#f9c21a'),'São Paulo FC':('#ffffff','#e2001a'),'Flamengo':('#c8102e','#111111'),'Atlético Madrid':('#cb3524','#ffffff'),
+'Grêmio':('#0d80bf','#111111'),'Santos':('#ffffff','#111111'),'Malmö FF':('#8ac3ee','#ffffff'),'FC Groningen':('#00843d','#ffffff'),'Le Mans':('#e2001a','#ffd200'),'Chmel Blšany':('#ffd200','#0057a8'),'Sevilla FC':('#ffffff','#d00027')}
+GEN=[('BRA','Brezilya','Grêmio',50,13),('BRA','Brezilya','Santos',45,12.5),('SWE','İsveç','Malmö FF',45,11),('NED','Hollanda','FC Groningen',40,11),('FRA2','Fransa 2. Lig','Le Mans',45,10.5),('CZE','Çekya','Chmel Blšany',40,10),('ESP2','İspanya 2. Lig','Sevilla FC',71,12)]
 lgs=[];cur=None;club=None
-for ln in open('src/euro_raw.txt',encoding='utf8'):
+import itertools
+for ln in itertools.chain(open('src/euro_raw.txt',encoding='utf8'),open('src/euro2_raw.txt',encoding='utf8')):
     ln=ln.strip()
     if not ln:continue
-    if ln[0]=='#':c,n=ln[1:].split('|');cur=[c,n,[]];lgs.append(cur);continue
+    if ln[0]=='#':
+        c,n=ln[1:].split('|');cur=next((l for l in lgs if l[0]==c),None)
+        if not cur:cur=[c,n,[]];lgs.append(cur)
+        continue
     if ln[0]=='@':nm,p=ln[1:].split('|');club=[nm,PTS.get(nm,int(p)),[]];cur[2].append(club);continue
     n,pos,y,r=ln.split('|');club[2].append((n,pos,int(y),int(r)))
 seen={};out=[];tot=0
 for c,ln,cls in lgs:
     L=[]
     for nm,pts,pl in cls:
-        o=CL[nm];ros=[]
+        o=CL.get(nm,(None,None)+COL.get(nm,('#888888','#ffffff')));ros=[]
         for n,pos,y,r in pl:
             if n in DROP:continue
             if n in KEEP and KEEP[n]!=nm:continue
             if n in seen and n not in KEEP:continue
             seen[n]=nm;ros.append(f"{n}|{pos}|{y%100:02d}|{r}")
-        tot+=len(ros);L.append([o[0],o[1][:3],o[2],o[3],pts,';'.join(ros)])
+        tot+=len(ros);L.append([real(nm),SHORT[nm],o[2],o[3],pts,';'.join(ros)])
     out.append([c,ln,L])
+for c,ln,nm,pts,q in GEN:
+    l=next((x for x in out if x[0]==c),None)
+    if not l:l=[c,ln,[]];out.append(l)
+    l[2].append([real(nm),SHORT[nm],COL[nm][0],COL[nm][1],pts,'',q])
 open('src/euro.js','w',encoding='utf8').write('const EURO='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
 print(tot,len(open('src/euro.js').read()))

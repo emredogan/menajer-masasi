@@ -1,0 +1,470 @@
+#NED|Hollanda
+@AFC Ajax|63
+Shota Arveladze|F|1973|14
+Kiran Bechan|O|1982|9
+André Bergdølmo|D|1971|12
+Cristian Chivu|D|1980|14
+Daniel Cruz|O|1981|10
+Tim de Cler|D|1978|11
+Tomáš Galásek|O|1973|13
+Fred Grim|K|1965|10
+Jesper Grønkjær|O|1977|13
+Youssouf Hersi|O|1982|9
+Brutil Hosé|O|1979|10
+Pius Ikedia|O|1980|11
+Christopher Kanu|D|1979|10
+Richard Knopper|O|1977|12
+Bogdan Lobonţ|K|1978|13
+Nikos Machlas|F|1973|13
+John O'Brien|O|1977|12
+Petri Pasanen|D|1980|11
+Kwame Quansah|O|1982|9
+Tom Sier|D|1970|10
+Cedric van der Gun|F|1979|10
+Andy van der Meyde|O|1979|13
+Rafael van der Vaart|O|1983|12
+Ferdi Vierklau|D|1973|11
+Wamberto|O|1974|13
+Aron Winter|O|1967|12
+Richard Witschge|O|1969|12
+Abubakari Yakubu|O|1981|10
+@PSV Eindhoven|76
+Eric Addo|D|1978|11
+Wilfred Bouma|D|1978|12
+Arnold Bruggink|O|1977|12
+Kasper Bøgelund|D|1980|11
+Cláudio|F|1979|10
+Gino Coutinho|K|1982|8
+John de Jong|O|1977|11
+Ernest Faber|D|1971|12
+Georgi Gakhokidze|O|1975|11
+Jan Heintze|D|1963|11
+Kevin Hofland|D|1979|12
+Tomasz Iwan|O|1971|11
+Mateja Kežman|F|1979|15
+Joonas Kolkka|O|1974|12
+Theo Lucius|O|1976|11
+Marquinho|O|1982|9
+Yuriy Nikiforov|D|1970|12
+André Ooijer|D|1974|13
+Adil Ramzi|O|1977|11
+Dennis Rommedahl|O|1978|14
+Ovidiu Stîngă|O|1972|11
+Mark van Bommel|O|1977|15
+Ruud van Nistelrooy|F|1976|17
+Johann Vogel|O|1977|14
+Ronald Waterreus|K|1970|13
+@Feyenoord|73
+Paul Bosvelt|O|1970|13
+David Connolly|F|1977|11
+Ferry de Haan|D|1972|11
+Jan de Visser|O|1968|10
+Jerzy Dudek|K|1973|15
+Johan Elmander|F|1981|10
+Brett Emerton|O|1979|12
+Christian Gyan|D|1978|11
+Bonaventure Kalou|O|1978|13
+Igor Korneev|O|1967|10
+Leonardo|O|1983|10
+Patrick Paauwe|O|1975|12
+Tomasz Rząsa|D|1973|12
+Ebi Smolarek|F|1981|10
+Somália|F|1977|11
+Tininho|D|1977|11
+Jon Dahl Tomasson|F|1976|14
+René van Dieren|O|1981|9
+Jean-Paul van Gastel|O|1972|12
+Ulrich van Gobbel|D|1971|11
+Peter van Vossen|F|1968|11
+Kees van Wonderen|D|1969|12
+#POR|Portekiz
+@FC Porto|76
+Dmitriy Alenichev|O|1972|13
+Aloísio Alves|D|1963|11
+Jorge Andrade|D|1978|14
+Capucho|O|1972|13
+Chaínho|O|1974|12
+Clayton|O|1975|12
+Cândido Costa|O|1981|10
+Jorge Costa|D|1971|14
+Deco|O|1977|15
+Ljubinko Drulović|O|1968|13
+Pedro Espinha|K|1965|11
+Esquerdinha|D|1972|11
+Folha|O|1971|11
+Rubens Júnior|D|1975|11
+Silvio Marić|O|1975|12
+Nélson|D|1971|11
+Sergey Ovchinnikov|K|1970|13
+Domingos Paciência|F|1969|11
+Carlos Paredes|O|1976|12
+Miran Pavlin|O|1971|11
+Emílio Peixe|O|1973|11
+Pena|F|1974|12
+Juan Pizzi|F|1968|11
+Paulinho Santos|D|1970|12
+Secretário|D|1970|12
+Ricardo Silva|D|1975|11
+@SL Benfica|55
+Abdel Sattar Sabry|O|1974|11
+Geraldo Alves|D|1980|10
+Rui Baião|O|1980|10
+Carlos Bossio|K|1973|11
+Calado|O|1974|12
+Carlitos|O|1977|11
+Chano|O|1965|10
+Dani Carvalho|O|1976|12
+Ivan Dudić|D|1977|11
+Ednilson|O|1982|9
+Robert Enke|K|1977|14
+Alejandro Escalona|D|1979|10
+Ricardo Esteves|D|1979|10
+Ronaldo Guiaro|D|1974|11
+Serhiy Kandaurov|O|1971|11
+Diogo Luís|D|1980|10
+Paulo Madeira|D|1970|11
+Maniche|O|1977|13
+Carlos Marchena|D|1979|12
+Fernando Meira|D|1978|13
+Miguel|D|1980|11
+André Neles|F|1978|10
+Sérgio Nunes|D|1974|10
+Roger|O|1978|11
+Ricardo Rojas|D|1971|11
+João Tomás|F|1975|13
+Toy|O|1977|10
+Cristián Uribe|O|1976|10
+Pierre van Hooijdonk|F|1969|14
+@Sporting CP|67
+João Vieira Pinto|O|1971|15
+Alberto Acosta|F|1966|12
+Phil Babb|D|1970|11
+Pedro Barbosa|O|1970|13
+Paulo Bento|O|1969|12
+Quim Berto|D|1971|11
+Beto|D|1976|12
+Bino|O|1972|10
+Mario Cáceres|F|1981|9
+Bruno Caires|O|1976|10
+Chiquinho|F|1980|9
+André Cruz|D|1968|12
+Delfim|O|1977|11
+Dimas|D|1969|12
+Edmilson Paulo|F|1971|11
+Rodrigo Fabri|O|1976|12
+Pavel Horváth|O|1975|12
+Hugo|D|1976|12
+Ivailo Iordanov|O|1968|11
+Rui Jorge|D|1973|12
+Jovan Kirovski|F|1976|11
+Carlos Martins|O|1982|10
+Mbo Mpenza|F|1976|13
+Nélson Pereira|K|1975|11
+Sá Pinto|F|1972|12
+César Prates|D|1975|11
+Peter Schmeichel|K|1963|14
+Robert Špehar|F|1970|11
+Rodrigo Tello|O|1979|11
+Toñito|O|1977|11
+#SCO|İskoçya
+@Celtic FC|97
+Didier Agathe|O|1975|12
+Eyal Berkovic|O|1972|13
+Tommy Boyd|D|1965|10
+Mark Burchill|F|1980|10
+Stephen Crainey|D|1981|10
+Rab Douglas|K|1972|12
+Jonathan Gould|K|1968|11
+Colin Healy|O|1980|10
+Tommy Johnson|F|1971|11
+Dmitriy Kharin|K|1968|10
+Paul Lambert|O|1969|13
+Henrik Larsson|F|1971|17
+Jackie McNamara|D|1973|12
+Liam Miller|O|1981|10
+Johan Mjällby|D|1971|13
+Lubomir Moravčík|O|1965|13
+Stilian Petrov|O|1979|14
+Bobby Petta|O|1974|11
+Vidar Riseth|D|1972|12
+Rafael Scheidt|D|1976|10
+Alan Stubbs|D|1971|12
+Chris Sutton|F|1973|14
+Olivier Tebily|D|1975|11
+Joos Valgaeren|D|1976|12
+@Rangers FC|73
+Dariusz Adamczuk|O|1969|10
+Jörg Albertz|O|1971|13
+Lorenzo Amoruso|D|1971|13
+Stephen Carson|O|1980|9
+Jesper Christiansen|K|1978|10
+Ronald de Boer|O|1970|15
+Billy Dodds|F|1969|12
+Barry Ferguson|O|1978|14
+Fabrice Fernandes|O|1979|11
+Marcus Gayle|F|1970|11
+Allan Johnston|O|1973|11
+Andrey Kanchelskis|O|1969|12
+Tugay Kerimoğlu|O|1970|14
+Stefan Klos|K|1971|14
+Bert Konterman|D|1971|12
+Peter Løvenkrands|O|1980|11
+Bob Malcolm|D|1980|10
+Neil McCann|O|1974|12
+Kenny Miller|F|1979|11
+Michael Mols|F|1970|13
+Craig Moore|D|1975|12
+Marco Negri|F|1970|11
+Arthur Numan|D|1969|13
+Sergio Porrini|D|1968|11
+Claudio Reyna|O|1973|13
+Fernando Ricksen|D|1976|12
+Maurice Ross|D|1981|10
+Giovanni van Bronckhorst|O|1975|14
+Tony Vidmar|D|1970|12
+Scott Wilson|D|1977|10
+#BEL|Belçika
+@RSC Anderlecht|83
+Yannis Anastasiou|F|1973|12
+Walter Baseggio|O|1978|13
+Bertrand Crasson|D|1971|12
+Glen De Boeck|D|1971|13
+Filip De Wilde|K|1964|12
+Didier Dheedene|D|1972|12
+Aruna Dindane|F|1980|12
+Olivier Doll|D|1973|11
+Bart Goor|O|1973|14
+Besnik Hasi|O|1971|12
+Oleg Iachtchouk|F|1977|12
+Aleksandar Ilić|D|1969|11
+Jan Koller|F|1973|15
+Zvonko Milojević|K|1971|11
+Davy Oyen|D|1975|10
+Emmanuel Pirard|D|1974|10
+Tomasz Radzinski|F|1973|14
+Lorenzo Staelens|O|1964|11
+Alin Stoica|O|1979|13
+Lamine Traoré|D|1982|9
+Yves Vanderhaeghe|O|1970|12
+@Club Brugge KV|71
+Peter Van Der Heyden|D|1976|12
+Philippe Clement|D|1974|12
+Hans Cornelis|D|1982|9
+Tjörven De Brul|D|1973|11
+Olivier De Cock|D|1975|11
+Gaëtan Englebert|O|1976|12
+Karel Geraerts|O|1982|9
+Rune Lange|F|1977|12
+Milan Lešnjak|D|1975|10
+Sandy Martens|F|1972|11
+Andrés Mendoza|F|1978|11
+Dejan Nemec|K|1977|10
+Hervé Nzelo-Lembi|D|1975|11
+Bratislav Ristić|O|1980|10
+Josip Šimić|F|1977|11
+Timmy Simons|O|1976|12
+Tim Smolders|O|1980|10
+Gert Verheyen|F|1970|12
+Dany Verlinden|K|1963|12
+Sven Vermant|O|1973|12
+#GRE|Yunanistan
+@Olympiakos|77
+Alexios Alexandris|F|1968|12
+Gabriel Álvez|F|1974|12
+Giorgios Amanatidis|D|1970|11
+Georgios Anatolakis|D|1974|12
+Paraskevas Antzas|D|1976|11
+Nery Castillo|O|1984|9
+Lampros Choutos|F|1979|11
+Dimitrios Eleftheropoulos|K|1976|12
+Zé Elias|O|1976|12
+Grigoris Georgatos|D|1972|13
+Stylianos Giannakopoulos|O|1974|13
+Giovanni|F|1972|14
+Kyriakos Karataidis|D|1965|10
+Christos Kontis|D|1975|11
+Athanasios Kostoulas|D|1976|11
+Luciano|O|1972|11
+Dimitrios Mavrogenidis|D|1976|11
+Andreas Niniadis|O|1971|11
+Peter Ofori-Quaye|O|1980|11
+Christos Patsatzoglou|O|1979|11
+Ilias Poursanidis|D|1972|11
+Pär Zetterberg|O|1970|13
+Predrag Đorđević|O|1972|14
+@Panathinaikos|64
+Angelos Basinas|O|1976|13
+Konstantinos Chalkias|K|1974|11
+Panagiotis Fyssas|D|1973|12
+Galetto|F|1971|10
+Giannis Goumas|D|1975|12
+René Henriksen|D|1969|12
+Giorgos Karagounis|O|1977|13
+Kola|O|1972|10
+Kotsolis|K|1979|10
+Nikos Liberopoulos|F|1975|13
+Nasiopoulos|F|1973|10
+Antonios Nikopolidis|K|1971|13
+Emmanuel Olisadebe|F|1978|13
+Olivares|D|1968|10
+Karlheinz Pflipsen|O|1970|12
+Šarić|O|1972|10
+Giourkas Seitaridis|D|1981|11
+Paulo Sousa|O|1970|13
+Villa|F|1978|10
+Goran Vlaović|F|1972|12
+Krzysztof Warzycha|F|1964|11
+#RUS|Rusya
+@Spartak Moskova|75
+Dmitri Ananko|D|1973|11
+Vasili Baranov|O|1972|12
+Artyom Bezrodny|O|1979|11
+Yevgeni Bushmanov|D|1971|11
+Maksim Buznikin|F|1977|11
+Aleksandr Filimonov|K|1973|13
+Farhod Irismetov|F|1976|10
+Maksim Kalinichenko|O|1979|12
+Valeri Kechinov|O|1974|11
+Otar Khizaneishvili|D|1981|10
+Dmitri Khlestov|D|1971|11
+Yuri Kovtun|D|1970|12
+Marcão|F|1973|12
+Igor Mitreski|D|1979|11
+Dmitri Parfyonov|D|1974|12
+Nikolai Pisarev|F|1968|11
+Róbson|O|1974|12
+Aleksandr Shirko|F|1976|11
+Andrejs Štolcers|O|1974|12
+Andrei Tikhonov|O|1970|13
+Yegor Titov|O|1976|15
+#UKR|Ukrayna
+@Dinamo Kiev|62
+Valentin Belkevich|O|1973|13
+László Bodnár|D|1979|11
+Yuriy Dmitrulin|D|1975|11
+Sergey Fedorov|D|1975|11
+Aleksey Gerasimenko|O|1970|11
+Andriy Gusin|O|1972|13
+Oleksandr Holovko|D|1972|13
+Vyacheslav Kernozenko|K|1976|10
+Aleksandr Khatskevich|O|1973|13
+Vladimir Kuzmichev|F|1979|10
+Vitaliy Lisitskiy|O|1982|9
+Gennadiy Moroz|O|1975|10
+Andriy Nesmachniy|D|1979|12
+Sergiy Serebrennikov|O|1976|11
+Maksim Shatskikh|F|1978|13
+Oleksandr Shovkovskiy|K|1975|14
+Vladislav Vashchuk|D|1975|12
+Artem Yashkin|O|1975|11
+#ARG|Arjantin
+@River Plate|60
+José Maria Paz|D|1978|10
+Damián Álvarez|O|1979|11
+Leonardo Astrada|O|1970|13
+Celso Ayala|D|1970|13
+Diego Barrado|O|1981|10
+Roberto Bonano|K|1970|13
+Martín Cardetti|F|1975|12
+Fernando Cavenaghi|F|1983|11
+Franco Costanzo|K|1980|10
+Eduardo Coudet|O|1974|12
+Nelson Cuevas|F|1980|12
+Andrés D'Alessandro|O|1981|13
+Hernán Díaz|D|1965|11
+Marcelo Escudero|O|1972|12
+Javier Gandolfi|D|1980|10
+Ariel Garcé|D|1979|11
+Cristian Ledesma|O|1978|11
+Gustavo Lombardi|D|1975|11
+Daniel Ludueña|O|1982|10
+Ariel Ortega|O|1974|15
+Guillermo Pereyra|O|1980|10
+Sebastián Rambert|F|1974|11
+Leo Ramos|D|1969|10
+Dario Sala|K|1974|11
+Pedro Sarabia|D|1975|12
+Javier Saviola|F|1981|15
+Roberto Trotta|D|1969|11
+Mario Yepes|D|1976|13
+Víctor Zapata|O|1979|11
+@Boca Juniors|65
+Juan Román Riquelme|O|1978|17
+Guillermo Barros Schelotto|O|1973|14
+Roberto Abbondanzieri|K|1972|14
+Julio Alcorsé|F|1981|9
+Martín Andrizzi|O|1976|11
+Joel Barbosa|D|1983|8
+Antonio Barijho|F|1977|12
+José Basualdo|O|1963|11
+Sebastián Battaglia|O|1980|13
+Elías Bazzi|O|1981|9
+Jorge Bermúdez|D|1971|13
+Nicolás Burdisso|D|1981|12
+José Calvo|D|1981|10
+Óscar Córdoba|K|1970|14
+Marcelo Delgado|F|1973|14
+Daniel Fagiani|D|1974|11
+Christian Giménez|O|1981|11
+Adrián Guillermo|O|1980|10
+Hugo Ibarra|D|1974|13
+César La Paglia|O|1979|10
+Aníbal Matellán|D|1977|12
+Alfredo Moreno|F|1980|11
+Martín Palermo|F|1973|15
+Omar Pérez|O|1981|10
+Clemente Rodríguez|D|1981|11
+Mauricio Serna|O|1968|13
+Cristian Traverso|O|1972|12
+Javier Villarreal|O|1979|10
+#BRA|Brezilya
+@São Paulo FC|50
+Alemão|D|1981|10
+Júlio Baptista|O|1981|12
+Belletti|D|1976|13
+Rogério Ceni|K|1973|14
+Fabiano|O|1978|11
+França|F|1976|14
+Ilan|F|1980|10
+Jean|D|1979|11
+Claudio Maldonado|O|1980|11
+Carlos Miguel|O|1972|12
+Gustavo Nery|D|1977|12
+Rogério Pinheiro|D|1972|11
+Marcelo Ramos|F|1973|12
+Fábio Simplício|O|1979|11
+Wilson|D|1975|11
+@Flamengo|54
+Adriano|F|1982|12
+Alessandro|D|1979|11
+Leandro Ávila|O|1971|11
+Júlio César|K|1979|12
+Denílson|O|1977|14
+Edílson|F|1971|14
+Fabão|D|1976|11
+Carlos Gamarra|D|1971|14
+Juan|D|1979|13
+Dejan Petković|O|1972|15
+Reinaldo|F|1979|11
+Alex Souza|O|1977|11
+#ESP2|İspanya 2. Lig
+@Atlético Madrid|73
+Carlos Aguilera|O|1969|12
+Iván Amaya|D|1978|11
+Juan Carlos Carcedo|O|1973|12
+Fernando Correa|F|1974|12
+Santi Denia|D|1974|12
+Juan Gómez|D|1971|11
+Mirsad Hibić|D|1973|12
+Toni Jiménez|K|1970|12
+Kiko Narváez|F|1972|13
+Abas Lawal|O|1980|9
+Hugo Leal|O|1980|12
+Antonio López|D|1981|10
+Óscar Mena|O|1970|11
+Toni Muñoz|D|1968|11
+Zoran Njeguš|D|1973|11
+Roberto Fresnedoso|O|1973|11
+Salva Ballesta|F|1975|13
+Sergio Sánchez|K|1977|10
+Fernando Torres|F|1984|10
