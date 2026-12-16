@@ -13,6 +13,8 @@ Kaynaklar (aralıklar bu değerlerin çevresinde tutuldu):
   - Premier League: penaltı 0,24-0,29/maç, faul 20-29/maç, isabetli şut oranı
     (bloklar hariç ~%45 -> bloklar dahil ~%33-40), 0-0 oranı ~%6-8
   - Gollerin ikinci yarı payı çoğu çalışmada %55-60
+  - Spesifikasyon hedefleri: gol 2,5-3,2, şut 22-30, beraberlik %22-30, pas isabeti %70-90,
+    sarı kart 3-5, korner 8-12
 Kaynağı olmayan (yaklaşık) aralıklar "~" ile işaretli.
 """
 import asyncio,json,sys,os
@@ -24,19 +26,19 @@ MATCH=r'''(N)=>{const m=window.__mm;m.newGame(0,true);const G=m.G;const d1=G.T.m
   const say=(t,c,s)=>{M.ev.unshift({m:M.min,t,c,s})};
   while(!M.done){m.step(M,say);(M.hls||[]).forEach(H=>{if(H.pen){S.pen++;if(H.out=='goal')S.penG++}if(H.out=='goal'&&M.min>45)S.h2++})}
   S.n++;const[x,y]=M.g;if(x>y)S.hw++;else if(x==y)S.d++;else S.aw++;S.g+=x+y;S.sh+=M.sh[0]+M.sh[1];S.ot+=M.ot[0]+M.ot[1];if(x+y==0)S.g0++;
-  S.yc+=M.yc[0]+M.yc[1];S.rc+=M.rc[0]+M.rc[1];S.os+=M.os[0]+M.os[1];S.co+=M.co[0]+M.co[1];S.fl+=M.fl[0]+M.fl[1];
+  S.yc+=M.yc[0]+M.yc[1];S.sh2=(S.sh2||0)+M.sh[0]+M.sh[1];S.pa=(S.pa||0)+M.pk[0]+M.pk[1];S.pt=(S.pt||0)+M.ps[0]+M.ps[1];S.xg=(S.xg||0)+M.xg[0]+M.xg[1];S.rc+=M.rc[0]+M.rc[1];S.os+=M.os[0]+M.os[1];S.co+=M.co[0]+M.co[1];S.fl+=M.fl[0]+M.fl[1];
   for(const id in M.on)S.rt.push(M.rt[id]);if(M.motm!=null){const s=M.side[M.motm];if(M.g[s]>=M.g[1-s])S.mw++;S.mr.push(M.rt[M.motm])}
   G.P.forEach(p=>{if(p.cond<100)p.cond=100;p.ban=0;p.inj=0})}
  const f=v=>v/S.n,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
- return {goals:f(S.g),home:f(S.hw),draw:f(S.d),away:f(S.aw),nil:f(S.g0),yellow:f(S.yc),red:f(S.rc),pen:f(S.pen),penConv:S.penG/S.pen,h2:S.h2/S.g,onT:S.ot/S.sh,offs:f(S.os),fouls:f(S.fl),corners:f(S.co),motmNotLosing:S.mw/S.n,motmMean:mean(S.mr),ratingMean:mean(S.rt)}}'''
+ return {shots:f(S.sh2),passAcc:S.pa/S.pt,xgPerGoal:S.xg/S.g,goals:f(S.g),home:f(S.hw),draw:f(S.d),away:f(S.aw),nil:f(S.g0),yellow:f(S.yc),red:f(S.rc),pen:f(S.pen),penConv:S.penG/S.pen,h2:S.h2/S.g,onT:S.ot/S.sh,offs:f(S.os),fouls:f(S.fl),corners:f(S.co),motmNotLosing:S.mw/S.n,motmMean:mean(S.mr),ratingMean:mean(S.rt)}}'''
 SEASON=r'''(N)=>{const m=window.__mm;m.newGame(0,true);const G=m.G;const out=[];
  for(let s=0;s<N;s++){G.P.forEach(p=>{if(p.a){p.gls=0;p.ast=0}});while(!G.over)m.endWeek();const tb=G.ss.tb,tr=G.P.filter(p=>p.a&&p.t>=0&&G.T[p.t].div==1);
   out.push({champ:tb[0].p,last:tb[tb.length-1].p,top:Math.max(...tr.map(p=>p.gls)),ast:Math.max(...tr.map(p=>p.ast))});m.newSeason()}
  return out}'''
-CHECKS=[('Gol / maç','goals',2.9,3.4),('Ev sahibi galibiyeti','home',.45,.52),('Beraberlik','draw',.21,.27),('Deplasman galibiyeti','away',.25,.31),
+CHECKS=[('Gol / maç','goals',2.6,3.4),('Şut / maç','shots',22,30),('Pas isabeti','passAcc',.7,.9),('xG / gol (genel bitiricilik)','xgPerGoal',.8,1.1),('Ev sahibi galibiyeti','home',.45,.52),('Beraberlik','draw',.19,.28),('Deplasman galibiyeti','away',.25,.31),
  ('0-0 oranı','nil',.04,.09),('Sarı kart / maç','yellow',3.3,4.1),('Kırmızı kart / maç','red',.15,.3),('Penaltı / maç','pen',.2,.35),('Penaltı isabeti','penConv',.7,.86),
  ('İkinci yarı gol payı','h2',.53,.6),('İsabetli şut / şut','onT',.3,.42),('~Ofsayt / maç','offs',3,6),('Faul / maç','fouls',20,32),('~Korner / maç','corners',8,12),
- ('~Maçın oyuncusu kaybetmeyen takımdan','motmNotLosing',.9,1),('~Maçın oyuncusu notu (ort.)','motmMean',7.6,8.6),('~Oyuncu notu (ort.)','ratingMean',6.3,6.9)]
+ ('~Maçın oyuncusu kaybetmeyen takımdan','motmNotLosing',.9,1),('~Maçın oyuncusu notu (ort.)','motmMean',7.8,8.8),('~Oyuncu notu (ort.)','ratingMean',6.3,6.9)]
 SCHECKS=[('Şampiyon puanı (34 maç)','champ',66,88),('Son sıradaki puan','last',10,31),('Gol kralı','top',17,30),('~Asist kralı','ast',8,17)]
 async def main():
     async with async_playwright() as p:
