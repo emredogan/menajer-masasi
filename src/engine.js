@@ -46,14 +46,14 @@ const EP={
   /* top sürme */
   drib:{base:.5,k:.018,press:.08,adv:.6,tack:[0,-.03,.04]},
   /* faul ve kart */
-  foul:{box:.035,/* savunmacının kendi bölgesine göre faul eğilimi (hücum yönünde bant 0..3; kendi ceza sahası önünde daha dikkatli) */zone:[.8,1.1,.4,.15],dribFail:.2417,contest:.06445,agr:.7,t:[1,.72,1.4],tkl:.03,yellow:.18,tYellow:[1,.75,1.35],counterStop:1.8,red:.0015,dogso:.0264,pen:1,inj:.012,injHard:1.6},
+  foul:{box:.035,/* savunmacının kendi bölgesine göre faul eğilimi (hücum yönünde bant 0..3; kendi ceza sahası önünde daha dikkatli) */zone:[.8,1.1,.4,.1],dribFail:.2417,contest:.06445,agr:.7,t:[1,.72,1.4],tkl:.03,yellow:.18,tYellow:[1,.75,1.35],counterStop:1.8,red:.0015,dogso:.0264,pen:1,inj:.012,injHard:1.6},
   /* orta ve kafa */
   cross:{/* ortayı kontrol eden oyuncu: savunma topa dönükken yakalanır (kısa süreli dağınıklık) */scr:.6,base:.06,ort:.012,air:.02,claim:.012,corner:.1795,keep:.25,boxA:1},
   corner:{head:.1708,ort:.02,air:.02,second:.33},
   /* xG: durumsal temel değer (gösterilen beklenen gol) */
   xg:{reb:.3,box:.12,boxWide:.055,edge:.04,edgeWide:.02,thru:.28,head:.1,cornerHead:.085,fkDirect:.055,pen:.76,counter:1.35,beat:1.25,press:.3,pressCap:1.6,buildN:5,build:.6},
   /* şut sonucu: beceri, soğukkanlılık, kaleci */
-  shot:{penSk:.015,penGk:.012,sk0:.505,skK:.04,sog:.01,cond:.15,gk0:1.365,gkK:.03,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,maxG:.92,post:.07,postReb:.3,postClr:.35,saveReb:.5,catch0:.55,catchK:.02,parryCorner:.3852,blockCorner:.321},
+  shot:{penSk:.015,penGk:.012,sk0:.445,skK:.045,sog:.01,cond:.15,gk0:1.365,gkK:.03,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,maxG:.92,post:.07,postReb:.3,postClr:.35,saveReb:.5,catch0:.55,catchK:.02,parryCorner:.3852,blockCorner:.321},
   /* geçiş: top kazanıldığında rakibin dağınıklığı */
   trans:{defD:.35,base:3,k:.25,deep:.4,/* geçiş üstünlüğünün aksiyondan sonra kalan payı: ileri oyun savunmayı dağınık yakalamaya devam eder, geri/yan pas ve topu bekletme savunmaya yerleşme zamanı verir */keep:{fwd:.8,lat:.5,back:.25,hold:.2,carry:.9},def:.6,fwd:2,shot:.2},
   /* kondisyon (dakika başı) */
