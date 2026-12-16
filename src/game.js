@@ -1076,6 +1076,8 @@ function lvShoot(){
   LV.force[o+':0']=H.out=='save'?{x:ex,y:ey,v:7,until:LV.tm+2.5}:{x:gx-dir*1.1,y:ty,v:6,until:LV.tm+2.5};
   const du=lvKickBall(ex,ey,v,z,null,{shot:1});if(h.hold&&h.ty){h.spot={x:lvU(s,lvR(93,97)),y:34+lvR(-6,6)};lvSetGo(du)}h.ph='shot';
 }
+/* dönen topa vuruş: aynı pozisyonun devamı, sonucu motorun takip şutu */
+function lvReb(){const h=LV.hl,R=h.H.reb;if(!R){lvEndHL();return}const s=h.H.s;h.H={...h.H,out:R.out,sh:R.sh,t:R.t,pst:null,reb:null,kd:'box',k:0,pen:0};h.si=M.lu[s].indexOf(R.sh);if(h.H.t)lvCap(h.H.t);lvShoot()}
 function lvShotEnd(){
   const h=LV.hl,H=h.H,s=H.s,o=1-s,b=LV.ball,dir=s==0?1:-1;h.hold=0;
   if(H.t)lvCap(H.t);
@@ -1084,8 +1086,18 @@ function lvShotEnd(){
     LV.pl[s].forEach((q,i)=>{if(i>0&&i!=h.si&&lvAlive(s,i))LV.force[s+':'+i]={fol:{s,i:h.si},ox:lvR(-2.5,2.5),oy:lvR(-2.5,2.5),r:.85,until:h.until}});return}
   if(H.out=='nogoal'){b.net=1;b.z=0;LV.flag={a:s,until:LV.tm+3};h.ph='after';h.ng=1;h.until=LV.tm+2.6;return}
   if(H.out=='save'){const g=LV.pl[o][0];h.ph='after';h.until=LV.tm+1.6;
-    if(Math.random()<.6||H.pen&&Math.random()<.5){lvGain(o,0);LV.nx=LV.tm+9}else{b.vx=-dir*lvR(1,3);b.vy=(b.y<34?-1:1)*lvR(7,11);b.out=0;h.par=1}return}
+    /* kaleci kurtardı: tuttu / kornere çeldi / ceza sahasına sekti (takip şutu ya da savunma uzaklaştırır) */
+    if(H.pst=='reb'&&H.reb){const si=M.lu[s].indexOf(H.reb.sh),sp={x:lvU(s,lvR(93,98)),y:34+lvR(-7,7)};if(si>=0){LV.force[s+':'+si]={x:sp.x,y:sp.y,r:1,until:LV.tm+2};h.ph='reb';lvKickBall(sp.x,sp.y,10,.5,{s,i:si},{reb:1});return}}
+    if(H.pst=='clr'){b.vx=-dir*lvR(3,6);b.vy=lvR(-5,5);const d=lvNear(o,b.x-dir*4,b.y,false);if(d>=0)LV.force[o+':'+d]={x:b.x-dir*4,y:b.y,r:1,until:LV.tm+1.4};h.until=LV.tm+1.9;return}
+    if(H.pst=='corner'){b.vx=dir*lvR(1,3);b.vy=(b.y<34?-1:1)*lvR(8,12);b.out=0;h.par=1;return}
+    if(H.pst=='catch'||H.pen||!H.pst){lvGain(o,0);LV.nx=LV.tm+9;return}
+    b.vx=-dir*lvR(1,3);b.vy=(b.y<34?-1:1)*lvR(7,11);b.out=0;h.par=1;return}
   if(H.out=='miss'){b.out=1;b.z=0;h.ph='after';h.until=LV.tm+1.3;return}
+  if(H.out=='post'){/* direkten dönen top: takip eden oyuncuya, savunmaya ya da oyun dışına */
+    if(H.pst=='reb'&&H.reb){const si=M.lu[s].indexOf(H.reb.sh),sp={x:lvU(s,lvR(95,99)),y:34+lvR(-5,5)};
+      if(si>=0){LV.force[s+':'+si]={x:sp.x,y:sp.y,r:1,until:LV.tm+2};h.ph='reb';lvKickBall(sp.x,sp.y,11,.6,{s,i:si},{reb:1});return}}
+    if(H.pst=='clr'){const d=lvNear(o,b.x,b.y,false);b.vx=-dir*lvR(3,5);b.vy=lvR(-4,4);if(d>=0)LV.force[o+':'+d]={x:b.x-dir*3,y:b.y,r:1,until:LV.tm+1.4};h.ph='after';h.until=LV.tm+1.8;return}
+    b.vx=dir*lvR(2,4);b.vy=(b.y<34?-1:1)*lvR(4,7);h.ph='after';h.until=LV.tm+1.4;return}
   b.vx=-dir*lvR(4,8);b.vy=lvR(-6,6);h.ph='after';h.until=LV.tm+1.6;
 }
 function lvEndHL(){LV.hl=null;LV.force={};LV.flag=null;if(!LV.q.length)lvApply()}
@@ -1105,7 +1117,7 @@ function lvHL(){
     if(h.dto){if(lvD(c,h.dto)<2||tm>h.dtu){h.dto=null;LV.nx=tm+.15}else return}
     if(tm<LV.nx)return;const st=h.sc[h.k];
     if(!st){if(h.off){LV.flag={a:s,until:tm+2.6};b.set=1;h.ph='offend';h.until=tm+1.8;if(h.H.t)lvCap(h.H.t);return}
-      if(!h.cr){h.cr=1;const sp=lvShotSpot(h.H,c);if(sp&&lvD(c,sp)>2.5){h.dto=sp;h.dsp=sp.f?.8:.72;h.dtu=tm+Math.min(6.5,lvD(c,sp)/(lvP(s,ci).vmax*h.dsp)+.4);
+      if(!h.cr){h.cr=1;const sp=lvShotSpot(h.H,c);if(sp&&lvD(c,sp)>2.5){h.dto=sp;h.dsp=sp.f?.8:.72;h.dtu=tm+Math.min(3.5,lvD(c,sp)/(lvP(s,ci).vmax*h.dsp)+.4);
         if(sp.f)LV.force[o+':0']={x:lvU(s,lvR(97.5,99.5)),y:34+(sp.y-34)*.5,v:5.5,until:h.dtu+1.5};return}}
       lvShoot();return}
     h.k++;const last=h.k>=h.sc.length,z=lvZone(s,st.b,st.l);
@@ -1174,14 +1186,14 @@ function lvBall(dt){const b=LV.ball;
     if(fl.shot){lvShotEnd();return}
     if(fl.off&&LV.hl){/* ofsayt: top ofsayttaki oyuncuya ulaşınca bayrak kalkar, hakem düdük çalar */
       const h=LV.hl;LV.flag={a:h.H.s,until:LV.tm+2.6};b.set=1;h.ph='offend';h.until=LV.tm+1.8;if(h.H.t)lvCap(h.H.t);return}
-    if(fl.to){const q=LV.pl[fl.to.s][fl.to.i];if(lvAlive(fl.to.s,fl.to.i)&&lvD(q,b)<1.6){lvGain(fl.to.s,fl.to.i);if(fl.hd&&LV.hl)lvShoot();return}
-      const lo=fl.h>=1.5&&!fl.hd,kv=fl.hd?.25:lo?.62:.55;b.vx=(fl.bx-fl.ax)/fl.dur*kv;b.vy=(fl.by-fl.ay)/fl.dur*kv;if(lo)b.hop={t0:LV.tm,dur:Math.min(.8,.3+fl.h*.06),h:fl.h*.2};if(lvAlive(fl.to.s,fl.to.i))b.tg={...fl.to,hd:fl.hd,until:LV.tm+3}}
+    if(fl.to){const q=LV.pl[fl.to.s][fl.to.i];if(lvAlive(fl.to.s,fl.to.i)&&lvD(q,b)<1.6){lvGain(fl.to.s,fl.to.i);if(fl.reb&&LV.hl)lvReb();else if(fl.hd&&LV.hl)lvShoot();return}
+      const lo=fl.h>=1.5&&!fl.hd,kv=fl.hd?.25:lo?.62:.55;b.vx=(fl.bx-fl.ax)/fl.dur*kv;b.vy=(fl.by-fl.ay)/fl.dur*kv;if(lo)b.hop={t0:LV.tm,dur:Math.min(.8,.3+fl.h*.06),h:fl.h*.2};if(lvAlive(fl.to.s,fl.to.i))b.tg={...fl.to,hd:fl.hd,reb:fl.reb,until:LV.tm+3}}
     return}
   if(b.out||b.set||b.net)return;
   if(b.hop){const f=(LV.tm-b.hop.t0)/b.hop.dur;if(f<1)b.z=4*b.hop.h*f*(1-f);else{b.hop=null;b.z=0}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;const k=Math.exp(-(b.hop?.4:1.3)*dt);b.vx*=k;b.vy*=k;if(b.x<.5||b.x>PW-.5)b.vx*=-.5;if(b.y<.5||b.y>PH-.5)b.vy*=-.5;b.x=clamp(b.x,.5,PW-.5);b.y=clamp(b.y,.5,PH-.5);
   if(b.z>1.4)return;
-  if(b.tg&&LV.tm<b.tg.until){const g=b.tg,q=LV.pl[g.s][g.i];if(lvAlive(g.s,g.i)&&lvD(q,b)<1.1){lvGain(g.s,g.i);if(g.hd&&LV.hl)lvShoot()}return}
+  if(b.tg&&LV.tm<b.tg.until){const g=b.tg,q=LV.pl[g.s][g.i];if(lvAlive(g.s,g.i)&&lvD(q,b)<1.1){lvGain(g.s,g.i);if(g.reb&&LV.hl)lvReb();else if(g.hd&&LV.hl)lvShoot()}return}
   let bs=-1,bi=-1,bd=1.1;[0,1].forEach(s=>LV.pl[s].forEach((q,i)=>{if(!lvAlive(s,i))return;const d=lvD(q,b);if(d<bd){bd=d;bs=s;bi=i}}));
   if(bs>=0&&LV.hl&&(LV.hl.ph=='build'||LV.hl.ph=='win'))lvGain(bs,bi);
 }
@@ -1457,6 +1469,6 @@ V.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const T=
   else if(c=='fxw')fxw=+e.target.value;else if(c=='clen')cLen=+e.target.value;else if(c=='tpos')tf.pos=e.target.value;else if(c=='tlg')tf.lg=e.target.value;else if(c=='tyg')tf.yg=e.target.checked;else if(c=='tfit')tf.fit=e.target.checked;else return;render()});
 V.addEventListener('input',e=>{if(e.target.dataset.c=='tq'){tf.q=e.target.value;const p=e.target.selectionStart;render();const i=V.querySelector('[data-c=tq]');i.focus();i.setSelectionRange(p,p)}});
 /* test kancası: yalnızca denge testleri için */
-window.__mm={get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
+window.__mm={get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,presD,pRel,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
 render();
 }
