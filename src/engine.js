@@ -17,7 +17,7 @@ const EP={
   band:{att:{D:.75,O:1.65,F:2.7},def:{D:.35,O:1.15,F:1.9},arrowFwd:.8,arrowBack:-.6,ment:[-.5,0,.35,.7],mentDef:[-.35,0,.15,.3],trap:.25,press:.3,counterStay:.35,anchor:-.7,sig:.55,sigPos:{D:.5,O:1,F:.55},lsig:.6,dq:33,cal0:.85,calK:.015},
   width:{att:[.78,1,1.22],def:[.8,.92,1]},
   /* aksiyon seçimi */
-  pick:{shot3:.105,shot2c:.03,shot2w:.03,cross3:.25,cross2:.09,drib:.045,pass:1,shotRole:{K:0,D:.55,O:1.1,F:1.05},ment:[.75,1,1.15,1.3]},
+  pick:{shot3:.105,shot2c:.03,shot2w:.03,cross3:.22,cross2:.08,drib:.045,carry:.25,carryP:1.2,backP:[.3,.5,1.3],pass:1,shotRole:{K:0,D:.55,O:1.1,F:1.05},ment:[.75,1,1.15,1.3]},
   passMix:{back:.26,short:.46,prog:.3,long:.05,thru:.013},
   passStyle:[{},{back:1.25,short:1.3,prog:.9,long:.35,thru:.8},{back:.75,short:.85,prog:1.25,long:1.5,thru:1.25},{back:.7,short:.6,prog:.8,long:3.2,thru:1.2}],
   /* pas başarısı */
@@ -35,7 +35,7 @@ const EP={
   /* xG: durumsal temel değer (gösterilen beklenen gol) */
   xg:{box:.12,boxWide:.055,edge:.04,edgeWide:.02,thru:.28,head:.1,cornerHead:.085,fkDirect:.055,pen:.76,counter:1.35,beat:1.25,press:.3,pressCap:1.6,buildN:5,build:.6},
   /* şut sonucu: beceri, soğukkanlılık, kaleci */
-  shot:{penSk:.015,penGk:.012,sk0:.405,skK:.05,sog:.02,cond:.15,gk0:1.35,gkK:.035,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,maxG:.92,post:.07,catch0:.55,catchK:.02,parryCorner:.3,blockCorner:.25},
+  shot:{penSk:.015,penGk:.012,sk0:.43,skK:.05,sog:.02,cond:.15,gk0:1.35,gkK:.035,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,maxG:.92,post:.07,catch0:.55,catchK:.02,parryCorner:.3,blockCorner:.25},
   /* geçiş: top kazanıldığında rakibin dağınıklığı */
   trans:{base:4,k:.15,deep:.4,decay:.7,def:.6,fwd:2,shot:.2},
   /* kondisyon (dakika başı) */
@@ -47,7 +47,7 @@ const EP={
   /* önde pres: rakibin kendi yarısındaki pas ve top sürme başarısını düşürür */
   press:{pass:.06,drib:.06},
   /* ev sahibi: seyirci desteği uygulamayı ve hakem kararlarını biraz etkiler */
-  home:{pass:.06,drib:.06,shot:1.4,card:.85},
+  home:{pass:.065,drib:.065,shot:1.45,card:.85},
   /* not katkıları */
   rt:{pass:.002,prog:.009,key:.15,assist:.45,drib:.04,dribFail:-.03,lost:-.02,win:.02,block:.12,foul:-.05,shotOT:.06,miss:-.03,bigMiss:-.15,goal:.85,save:.08,saveXg:.6,conc:-.15,concGK:-.2}
 };
@@ -91,6 +91,7 @@ function passType(M,C,b,l,P){const I=C.I,mx=EP.passMix,st=EP.passStyle[I.p]||{},
   for(const k in w)w[k]*=(st[k]??1);if(tr>0){w.prog*=1+EP.trans.fwd*tr;w.thru*=1+EP.trans.fwd*tr;w.long*=1+tr;w.back*=1-tr*.6}
   if(I.ka&&tr>0){w.thru*=1.5;w.prog*=1.3}
   {const D=ctxOf(M,1-C.s),ld=D.ps.filter(q=>q.pos=='D'),lh=ld.length?ld.reduce((x,q)=>x+q.db,0)/ld.length:.35;w.thru*=1+EP.thru.lineInv*Math.max(0,lh-.35)}
+  if(b>=2){const B=EP.pick.backP;w.back*=clamp(B[0]+B[1]*P,B[0],B[2])}
   if(P>1.6){w.back*=1.3;w.short*=1.1}
   let t=0;for(const k in w)t+=w[k];let r=R()*t;for(const k in w){r-=w[k];if(r<=0)return k}return'short'}
 function doPass(M,say){
@@ -162,7 +163,7 @@ function doCross(M,say,fk){const E=M._e,s=E.s,o=1-s,C=ctxOf(M,s),D=ctxOf(M,o),c=
   if(R()<X.keep){E.b=2;E.c=near(C,2,1,q=>1,true);return}
   turnover(M,3,1,dd,say)}
 function corner(M,say){const E=M._e,s=E.s,C=ctxOf(M,s),D=ctxOf(M,1-s),K=EP.corner;M.co[s]++;E.t+=EP.sec.corner;if(say&&Math.random()<.5)say(tx('co',{t:G.T[M.t[s]].n}),'',s);
-  const tk=C.ps.filter(q=>q.pos!='K').sort((x,y)=>y.a.ort-x.a.ort)[0],att=C.ps.filter(q=>q.pos!='K').sort((x,y)=>(y.a.kaf+y.a.guc)-(x.a.kaf+x.a.guc)).slice(0,5),def=D.ps.filter(q=>q.pos!='K').sort((x,y)=>(y.a.kaf+y.a.guc)-(x.a.kaf+x.a.guc)).slice(0,4);
+  const tk=C.ps.filter(q=>q.pos!='K').sort((x,y)=>y.a.ort-x.a.ort)[0],att=C.ps.filter(q=>q.pos!='K'&&q!==tk).sort((x,y)=>(y.a.kaf+y.a.guc)-(x.a.kaf+x.a.guc)).slice(0,5),def=D.ps.filter(q=>q.pos!='K').sort((x,y)=>(y.a.kaf+y.a.guc)-(x.a.kaf+x.a.guc)).slice(0,4);
   const air=(att.reduce((x,q)=>x+q.a.kaf+q.a.guc,0)-def.reduce((x,q)=>x+q.a.kaf+q.a.guc,0))/Math.max(1,2*att.length);
   E.ch=[{t:'corner',a:tk.i,b:3,l:R()<.5?0:2}];E.tr=0;
   if(R()<K.head+K.ort*(tk.a.ort-10)+K.air*air){const h=wsel(att,q=>(q.a.kaf+q.a.guc)**2*(q.pos=='D'?1.6:1));E.ch.push({t:'cross',a:tk.i,r:h.i,b:3,l:1});E.c=h;E.b=3;E.l=1;shoot(M,say,'cornerHead',tk);return}
@@ -175,7 +176,7 @@ function offsideEv(M,s,rcv,say){const E=M._e;E.t+=EP.sec.offside;M.rt[rcv.p.id]-
 /* ---- şut ve xG ---- */
 function shoot(M,say,kind,assist){
   const E=M._e,s=E.s,o=1-s,C=ctxOf(M,s),D=ctxOf(M,o),c=E.c,b=E.b,l=E.l,X=EP.xg,S=EP.shot,gk=D.ps.find(q=>q.pos=='K');
-  kind=kind||(E.thru?'thru':b==3?'box':'edge');
+  kind=kind||(E.thru?'thru':b==3?'box':'edge');E.sk=kind;
   const head=kind=='head'||kind=='cornerHead',P=(kind=='pen'||kind=='thru')?0:presD(D,b,l,E.tr);
   let xg=kind=='pen'?X.pen:kind=='thru'?X.thru:kind=='head'?X.head:kind=='cornerHead'?X.cornerHead:kind=='fk'?X.fkDirect:b==3?(l==1?X.box:X.boxWide):(l==1?X.edge:X.edgeWide);
   const counter=E.tr>EP.trans.shot&&kind!='pen'&&kind!='fk'&&kind!='cornerHead';if(counter)xg*=X.counter;if(E.beat&&!head)xg*=X.beat;
@@ -218,7 +219,7 @@ function shoot(M,say,kind,assist){
   if(out=='block'){if(R()<S.blockCorner){corner(M,say);return}if(R()<.45){E.c=near(C,Math.max(2,b-1),l,q=>1,true);E.b=Math.max(2,b-1);E.beat=0;return}turnover(M,b,l,null,say);return}
   E.t+=EP.sec.gkick;setPoss(M,o,0,1,gk||null,0)}
 /* canlı ekran için pozisyon zinciri */
-function hlPush(M,s,o){if(!M.hls)return;const E=M._e,H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,ch:E.ch.slice(-6).map(x=>({...x})),t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
+function hlPush(M,s,o){if(!M.hls)return;const E=M._e,H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,kd:o.out=='off'?null:E.sk,ch:E.ch.slice(-6).map(x=>({...x})),t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
 /* ---- karar: pas, top sürme, orta, şut ---- */
 function engAct(M,say){
   const E=M._e,s=E.s,C=ctxOf(M,s),D=ctxOf(M,1-s);if(!E.c||!C.ps.includes(E.c))E.c=carrierAt(M,s,E.b,E.l);
@@ -230,9 +231,12 @@ function engAct(M,say){
   const w={shot:ws*K.shotRole[c.pos]*K.ment[I.m]*(1-.25*Math.min(P,2)/2)*(b==3?1+.02*(c.a.fin-10):1),
     cross:l!=1&&b>=2?(b==3?K.cross3:K.cross2)*c.a.ort/10*presA(C,3,1)*[.8,1,1.3][I.w??1]*(I.p==3?1.2:1):0,
     drib:K.drib*(c.a.tek+c.a.hiz)/20*(P<1?1.3:.7)*(l!=1?1.2:1)*(b>=2?1.2:1)*(1+.15*((c.p.mor??60)-60)/40),
+    carry:b<3||l!=1?K.carry*(c.a.hiz+c.a.tek)/20*Math.max(0,1-P/K.carryP)*(c.pos=='D'?.6:1):0,
     pass:K.pass};
   let t=0;for(const k in w)t+=w[k];let r=R()*t,ch='pass';for(const k in w){r-=w[k];if(r<=0){ch=k;break}}
-  if(ch=='shot')shoot(M,say);else if(ch=='cross')doCross(M,say);else if(ch=='drib')doDrib(M,say);else doPass(M,say)}
+  if(ch=='carry'){doCarry(M);return}if(ch=='shot')shoot(M,say);else if(ch=='cross')doCross(M,say);else if(ch=='drib')doDrib(M,say);else doPass(M,say)}
+function doCarry(M){/* boş alanda topla ilerleme: rakip yokken ileri sürer, ceza sahası çizgisinde içeri kat eder */
+  const E=M._e,c=E.c;if(E.b<3)E.b++;else E.l=1;E.t+=EP.sec.drib;c.act++;E.ch.push({t:'drib',a:c.i,r:c.i,b:E.b,l:E.l})}
 function doPassForce(M,say){/* kaleci degajı: uzun top, hava topu mücadelesi */
   const E=M._e,s=E.s,o=1-s,C=ctxOf(M,s),D=ctxOf(M,o);E.b=0;const tb=1+(R()<.5?1:0),tl=Math.floor(R()*3),rcv=near(C,tb,tl,q=>(q.a.kaf+q.a.guc)/2,true),dd=near(D,tb,tl,q=>(q.a.kaf+q.a.guc)/2,false);
   M.ps[s]++;E.t+=EP.sec.long;const p=clamp(.5+.03*((rcv.a.kaf+rcv.a.guc)/2-(dd.a.kaf+dd.a.guc)/2),.2,.8);
