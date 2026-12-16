@@ -1,0 +1,24 @@
+{
+  "_kaynak": "Puan tabloları: RSSSF (rsssf.org/tablest/tur00, tur01, tur02). Sezon özetleri (iç saha/deplasman, gol, penaltı golü, kart): BeSoccer competition/info/super_lig/2000, 2001, 2002. Gol kralları: Wikipedia sezon sayfaları.",
+  "_ayrim": "Kalibrasyon: 1999/00 ve 2001/02. Doğrulama (kalibrasyonda kullanılmaz): 2000/01.",
+  "seasons": {
+    "1999/00": {"role": "calib",
+      "pts": [79,75,62,61,56,53,52,47,45,42,41,40,39,38,37,37,26,18],
+      "gf":  [77,74,49,59,57,47,51,55,51,51,42,44,45,40,38,34,26,38],
+      "ga":  [23,27,27,44,47,41,43,57,55,63,58,58,56,61,43,43,54,78],
+      "matches": 306, "goals": 878, "home_w": 147, "draw": 70, "away_w": 89, "home_goals": 519, "away_goals": 359,
+      "pen_goals": 58, "cards_a": 1060, "cards_b": 74, "top_scorer": 30},
+    "2000/01": {"role": "valid",
+      "pts": [76,73,68,64,58,56,49,48,46,46,45,44,41,40,36,24,21,16],
+      "gf":  [82,77,67,68,69,65,55,55,45,44,53,47,56,55,45,47,36,51],
+      "ga":  [39,35,40,48,52,59,46,52,43,53,56,58,60,60,64,81,80,91],
+      "matches": 306, "goals": 1017, "home_w": 153, "draw": 67, "away_w": 86, "home_goals": 591, "away_goals": 426,
+      "pen_goals": 76, "cards_a": 1140, "cards_b": 68, "top_scorer": 23},
+    "2001/02": {"role": "calib",
+      "pts": [78,75,62,53,48,48,45,45,44,44,43,40,40,40,38,37,37,27],
+      "gf":  [75,70,69,72,65,57,38,47,33,48,45,41,34,49,32,43,46,46],
+      "ga":  [31,31,39,58,52,52,56,51,38,60,60,50,50,60,43,51,61,67],
+      "matches": 306, "goals": 910, "home_w": 154, "draw": 74, "away_w": 78, "home_goals": 540, "away_goals": 370,
+      "pen_goals": 52, "cards_a": 1203, "cards_b": 98, "top_scorer": 21}
+  }
+}

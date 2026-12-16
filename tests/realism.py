@@ -22,13 +22,17 @@ from playwright.async_api import async_playwright
 PAGE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),'..','index.html'))
 MATCH=r'''(N)=>{const m=window.__mm;m.newGame(0,true);const G=m.G;const d1=G.T.map((T,i)=>i).filter(i=>G.T[i].div==1);
  const S={n:0,hw:0,d:0,aw:0,g:0,sh:0,ot:0,g0:0,yc:0,rc:0,pen:0,penG:0,h2:0,os:0,co:0,fl:0,mw:0,mr:[],rt:[]};
- for(let k=0;k<N;k++){const h=d1[k%18],a=d1[(k*7+3)%18];if(h==a)continue;const M=m.newMatch(h,a);M.ai=[true,true];M.ev=[];
+ /* oyundaki gibi sezon akışı: çift devreli fikstür, haftalık kondisyon yenilenmesi (+24), sakatlık/ceza sayacı; sezon başında sıfırlama */
+ const rounds=[],ids=[...d1];for(let r=0;r<17;r++){const rr=[];for(let j=0;j<9;j++){const x=ids[j],y=ids[17-j];rr.push(r%2?[y,x]:[x,y])}rounds.push(rr);ids.splice(1,0,ids.pop())}
+ const fx=[...rounds,...rounds.map(rr=>rr.map(([x,y])=>[y,x]))].flat();
+ for(let k=0;k<N;k++){if(k%306==0)G.P.forEach(p=>{p.cond=100;p.ban=0;p.inj=0});else if(k%9==0)G.P.forEach(p=>{if(p.inj)p.inj--;if(p.ban)p.ban--;p.cond=Math.min(100,p.cond+24)});
+  const [h,a]=fx[k%306];const M=m.newMatch(h,a);M.ai=[true,true];M.ev=[];
   const say=(t,c,s)=>{M.ev.unshift({m:M.min,t,c,s})};
   while(!M.done){m.step(M,say);(M.hls||[]).forEach(H=>{if(H.pen){S.pen++;if(H.out=='goal')S.penG++}if(H.out=='goal'&&M.min>45)S.h2++})}
   S.n++;const[x,y]=M.g;if(x>y)S.hw++;else if(x==y)S.d++;else S.aw++;S.g+=x+y;S.sh+=M.sh[0]+M.sh[1];S.ot+=M.ot[0]+M.ot[1];if(x+y==0)S.g0++;
   S.yc+=M.yc[0]+M.yc[1];S.sh2=(S.sh2||0)+M.sh[0]+M.sh[1];S.pa=(S.pa||0)+M.pk[0]+M.pk[1];S.pt=(S.pt||0)+M.ps[0]+M.ps[1];S.xg=(S.xg||0)+M.xg[0]+M.xg[1];S.rc+=M.rc[0]+M.rc[1];S.os+=M.os[0]+M.os[1];S.co+=M.co[0]+M.co[1];S.fl+=M.fl[0]+M.fl[1];
   for(const id in M.on)S.rt.push(M.rt[id]);if(M.motm!=null){const s=M.side[M.motm];if(M.g[s]>=M.g[1-s])S.mw++;S.mr.push(M.rt[M.motm])}
-  G.P.forEach(p=>{if(p.cond<100)p.cond=100;p.ban=0;p.inj=0})}
+  }
  const f=v=>v/S.n,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
  return {shots:f(S.sh2),passAcc:S.pa/S.pt,xgPerGoal:S.xg/S.g,goals:f(S.g),home:f(S.hw),draw:f(S.d),away:f(S.aw),nil:f(S.g0),yellow:f(S.yc),red:f(S.rc),pen:f(S.pen),penConv:S.penG/S.pen,h2:S.h2/S.g,onT:S.ot/S.sh,offs:f(S.os),fouls:f(S.fl),corners:f(S.co),motmNotLosing:S.mw/S.n,motmMean:mean(S.mr),ratingMean:mean(S.rt)}}'''
 SEASON=r'''(N)=>{const m=window.__mm;m.newGame(0,true);const G=m.G;const out=[];
