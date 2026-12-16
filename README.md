@@ -6,7 +6,15 @@ Tarayıcıda oynanan, metin tabanlı bir futbol menajerlik oyunu. 2000/01 Türki
 `index.html` dosyasını tarayıcıda açmak yeterli; sunucu ya da kurulum gerekmez. Kayıt tarayıcının yerel depolamasında tutulur.
 
 ## Geliştirme
-- `src/game.js` oyun motoru ve arayüz
+- `src/engine.js` maç motoru: bölge tabanlı simülasyon, xG modeli, AI taktik seçimi; tüm ayarlar dosya başındaki `EP` nesnesinde
+- `src/game.js` oyun akışı ve arayüz
 - `src/data.js` Türkiye ligi kadroları
 - `src/euro_raw.txt`, `src/euro2_raw.txt` yabancı lig kadroları (kaynak: statscrew.com sezon başı kadroları); `python3 src/mkeuro.py` ile `src/euro.js` üretilir
 - `python3 build.py` kaynakları `index.html` içine yerleştirir
+
+## Testler
+Playwright (Chromium) gerekir: `pip install playwright && playwright install chromium`.
+- `python3 tests/realism.py` 2000/01 Süper Lig ve genel futbol istatistiklerine karşı 32 ölçü
+- `python3 tests/batch.py genel guc taktik ozellik kirmizi kondisyon --n 10000` toplu simülasyon: skor dağılımı, iç saha avantajı, favori/sürpriz oranları, talimat başına artık puan, özellik etkileri, kırmızı kart ve yorgunluk etkisi
+- `python3 tests/exploit.py --rep 6 --rand 50` sabit taktik setlerinin maça göre AI seçimine karşı taranması
+Maçlar tohumludur (`M.seed`); aynı tohumla aynı maç tekrar üretilir.

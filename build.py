@@ -1,6 +1,6 @@
 h=open('index.html').read()
 pre,rest=h.split('<script>\n',1)
 _,post=rest.split('</script>\n</body>',1)
-js=open('src/game.js').read().replace('/*DATA*/',open('src/data.js').read()).replace('/*EURO*/',open('src/euro.js').read())
+js=open('src/game.js').read().replace('/*DATA*/',open('src/data.js').read()).replace('/*EURO*/',open('src/euro.js').read()).replace('/*ENGINE*/',open('src/engine.js').read())
 open('index.html','w').write(pre+'<script>\n'+js+'</script>\n</body>'+post)
 print(len(pre+js+post))
