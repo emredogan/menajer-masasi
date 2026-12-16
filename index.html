@@ -1281,7 +1281,7 @@ function lvKick(ks){
   const t=lvNear(ks,52.5,34,false);if(t>=0){const q=LV.pl[ks][t];q.x=lvU(ks,51.8);q.y=34}
   LV.force={};LV.ball={x:52.5,y:34,z:0,own:null,fl:null,vx:0,vy:0};if(t>=0)lvGain(ks,t);LV.nx=LV.tm+lvR(1,1.6);
 }
-function lvGain(s,i){const b=LV.ball,h=LV.hl,P=lvP(s,i),I=lvI(s);b.own={s,i};b.fl=null;b.vx=b.vy=0;b.set=0;
+function lvGain(s,i){const b=LV.ball,h=LV.hl,P=lvP(s,i),I=lvI(s);b.own={s,i};b.tg=null;b.fl=null;b.vx=b.vy=0;b.set=0;
   if(LV.poss!==s&&I.ka)LV.kaU[s]=LV.tm+3.5;LV.poss=s;delete LV.force[s+':'+i];
   if(h){h.gt=LV.tm;LV.nx=LV.tm+(i==h.si?lvR(.25,.55)*(1.2-P.sog*.02):h.fast?lvR(.25,.5):lvR(.45,.85));return}
   LV.nx=LV.tm+(i==0?lvR(1.5,2.5):lvR(.5,1.4)*(1.15-P.pas*.01)*(I.p==1?.85:1)*(1-.12*P.conf))}
@@ -1301,16 +1301,23 @@ function lvShape(s,p,inP){
     if(bi>=0){const q=LV.pl[o][bi],k=.2+P.mar*.015,mu=Math.min(lvU(s,q.x)-1.5,u+3);u+=(mu-u)*k;y+=(q.y-y)*k}}
   return[lvU(s,u),y];
 }
+/* pas planı: alıcı hedefe ancak koşarak varabilir; yetişemiyorsa önce top yavaşlatılır (en az 11 m/sn),
+   o da yetmezse hedef alıcının koşu yoluna çekilir. Böylece kimse topa ışınlanmaz. */
+function lvPlan(c,t,j,x,y,vb,vmin){vmin=vmin||11;const r=LV.pl[t][j],vr=lvP(t,j).vmax*.95;
+  for(let k=0;k<4;k++){const d=Math.hypot(x-c.x,y-c.y),dr=Math.hypot(x-r.x,y-r.y);if(dr<=vr*Math.max(0,d/vb-.15)+.8)break;
+    const v2=d/(dr/vr+.15);if(v2>=vmin){vb=v2;break}vb=vmin;const re=vr*Math.max(0,d/vb-.15),f=re/dr;x=r.x+(x-r.x)*f;y=r.y+(y-r.y)*f}
+  return{x:clamp(x,1,PW-1),y:clamp(y,1,PH-1),v:vb}}
 function lvKickBall(ex,ey,v,h,to,x){const b=LV.ball,d=Math.hypot(ex-b.x,ey-b.y);b.own=null;b.set=0;b.fl={ax:b.x,ay:b.y,bx:ex,by:ey,t0:LV.tm,dur:Math.max(.25,d/v),h,to,...(x||{})};return b.fl.dur}
 function lvPassTo(s,i,j,ex,ey,v,x){const c=LV.pl[s][i],P=lvP(s,i),d=Math.hypot(ex-c.x,ey-c.y),er=(21-P.pas)*.06*(1-.3*P.conf)*Math.min(1,d/20),a=Math.random()*6.283;
   ex=clamp(ex+Math.cos(a)*er*Math.random(),1,PW-1);ey=clamp(ey+Math.sin(a)*er*Math.random(),1,PH-1);
-  const du=lvKickBall(ex,ey,v||12+d*.33+P.pas*.05,d>26?d*.1:0,{s,i:j},x);LV.force[s+':'+j]={x:ex,y:ey,r:1,until:LV.tm+du+.2};return du}
+  const pl=lvPlan(c,s,j,ex,ey,v||12+d*.33+P.pas*.05);ex=pl.x;ey=pl.y;
+  const du=lvKickBall(ex,ey,pl.v,d>26?d*.1:0,{s,i:j},x);LV.force[s+':'+j]={x:ex,y:ey,r:1,until:LV.tm+du+.2};return du}
 function lvPass(s,i,j,icp){
   const c=LV.pl[s][i],r=LV.pl[s][j],d=lvD(c,r),dur=d/(12+d*.33);
   let ex=clamp(r.x+r.vx*dur*.8,1,PW-1),ey=clamp(r.y+r.vy*dur*.8,1,PH-1);
   if(icp){const mx=c.x+(ex-c.x)*.55,my=c.y+(ey-c.y)*.55,o=lvNear(1-s,mx,my,false);
-    if(o>=0){const q=LV.pl[1-s][o];ex=(mx+q.x)/2;ey=(my+q.y)/2;const du=lvKickBall(ex,ey,12+d*.33,d>26?d*.1:0,{s:1-s,i:o});LV.force[(1-s)+':'+o]={x:ex,y:ey,r:1,until:LV.tm+du+.2};return}}
-  lvPassTo(s,i,j,ex,ey)}
+    if(o>=0){const q=LV.pl[1-s][o],pl=lvPlan(c,1-s,o,(mx+q.x)/2,(my+q.y)/2,12+d*.33);ex=pl.x;ey=pl.y;const du=lvKickBall(ex,ey,pl.v,d>26?d*.1:0,{s:1-s,i:o});LV.force[(1-s)+':'+o]={x:ex,y:ey,r:1,until:LV.tm+du+.2};return}}
+  return lvPassTo(s,i,j,ex,ey)}
 /* pas seçimi: boştaki, pas yolu açık arkadaş; vizyon ve moral ileri pası, talimat pas boyunu belirler */
 function lvChoose(s,i,fw,noGk,pref){
   const c=LV.pl[s][i],cu=lvU(s,c.x);let best=-1,bs=-1e9;pref=pref||17;
@@ -1371,18 +1378,22 @@ function lvSet(h,ty){
   b.own=null;b.fl=null;b.set=1;b.x=lvU(s,bu);b.y=by;b.z=0;LV.poss=s;
   h.ty=ty;h.ph='setp';h.hold=1;h.until=LV.tm+(ty=='pen'?2.2:1.8);
 }
-function lvCross(){const h=LV.hl,s=h.H.s,tx=h.spot.x+lvR(-1,1),ty=h.spot.y+lvR(-1,1),du=lvKickBall(tx,ty,20,5,{s,i:h.si},{hd:1});
-  LV.force[s+':'+h.si]={x:tx,y:ty,r:1,until:LV.tm+du+.3};h.ph='cross'}
+function lvCross(){const h=LV.hl,s=h.H.s,pl=lvPlan(LV.ball,s,h.si,h.spot.x+lvR(-1,1),h.spot.y+lvR(-1,1),20,15),du=lvKickBall(pl.x,pl.y,pl.v,5,{s,i:h.si},{hd:1});
+  LV.force[s+':'+h.si]={x:pl.x,y:pl.y,r:1,until:LV.tm+du+.3};h.ph='cross'}
 function lvShoot(){
   const h=LV.hl,H=h.H,s=H.s,o=1-s,b=LV.ball,gx=s==0?PW:0,dir=s==0?1:-1,gk=LV.pl[o][0],hd=h.head&&!H.pen;
   const v=H.pen?22:hd?15:H.k==2?26:24,far=gk.y<34?1:-1;let ex,ey,z=.5;
   if(H.out=='goal'||H.out=='nogoal'){ey=34+far*lvR(1.5,3.1);ex=gx+dir*1.4}
-  else if(H.out=='save'){ey=34+lvR(-2.6,2.6);ex=gx-dir*1.2}
+  else if(H.out=='save'){ex=gk.x;ey=clamp(gk.y+lvR(-1.4,1.4),30.6,37.4)}
   else if(H.out=='post'){ey=34+(Math.random()<.5?-3.66:3.66);ex=gx}
-  else if(H.out=='block'){const d=Math.hypot(gx-b.x,34-b.y)||1;ex=b.x+(gx-b.x)/d*3.5;ey=b.y+(34-b.y)/d*3.5;const q=lvNear(o,ex,ey,false);if(q>=0){const r=LV.pl[o][q];r.x+=(ex-r.x)*.6;r.y+=(ey-r.y)*.6}}
+  else if(H.out=='block'){const d=Math.hypot(gx-b.x,34-b.y)||1,ux=(gx-b.x)/d,uy=(34-b.y)/d;let bq=-1,bv=1e9,bp=null;
+    LV.pl[o].forEach((r,i)=>{if(i==0||!lvAlive(o,i))return;const t=clamp((r.x-b.x)*ux+(r.y-b.y)*uy,1.5,Math.min(12,d-2)),px=b.x+ux*t,py=b.y+uy*t,dd=Math.hypot(r.x-px,r.y-py)+t*.15;if(dd<bv){bv=dd;bq=i;bp=[px,py]}});
+    if(bq<0){ex=gx;ey=34+lvR(5,8)}else{const r=LV.pl[o][bq];
+      if(Math.hypot(r.x-bp[0],r.y-bp[1])>2&&LV.tm-(h.bw??(h.bw=LV.tm))<1.4){LV.force[o+':'+bq]={x:bp[0],y:bp[1],r:1,until:LV.tm+.4};LV.nx=LV.tm+.15;return}
+      ex=r.x;ey=r.y}}
   else{ey=34+(Math.random()<.5?-1:1)*lvR(4.6,7.5);ex=gx+dir*3;if(Math.random()<.35){ey=34+lvR(-3,3);z=3.2}}
   const ty=H.out=='save'?ey:H.out=='goal'?34+(ey-34)*.4:clamp(ey,30.5,37.5);
-  LV.force[o+':0']={x:gx-dir*1.1,y:ty,v:H.out=='save'?9:6,until:LV.tm+2.5};
+  LV.force[o+':0']=H.out=='save'?{x:ex,y:ey,v:7,until:LV.tm+2.5}:{x:gx-dir*1.1,y:ty,v:6,until:LV.tm+2.5};
   lvKickBall(ex,ey,v,z,null,{shot:1});h.ph='shot';
 }
 function lvShotEnd(){
@@ -1392,7 +1403,7 @@ function lvShotEnd(){
     const fx=lvU(s,99),fy=b.y<34?5:63;LV.force[s+':'+h.si]={x:fx,y:fy,r:.95,until:h.until};
     LV.pl[s].forEach((q,i)=>{if(i>0&&i!=h.si&&lvAlive(s,i))LV.force[s+':'+i]={fol:{s,i:h.si},ox:lvR(-2.5,2.5),oy:lvR(-2.5,2.5),r:.85,until:h.until}});return}
   if(H.out=='nogoal'){b.net=1;b.z=0;LV.flag={a:s,until:LV.tm+3};h.ph='after';h.ng=1;h.until=LV.tm+2.6;return}
-  if(H.out=='save'){const g=LV.pl[o][0];g.x+=(b.x-g.x)*.8;g.y+=(b.y-g.y)*.8;h.ph='after';h.until=LV.tm+1.6;
+  if(H.out=='save'){const g=LV.pl[o][0];h.ph='after';h.until=LV.tm+1.6;
     if(Math.random()<.6||H.pen&&Math.random()<.5){lvGain(o,0);LV.nx=LV.tm+9}else{b.vx=-dir*lvR(1,3);b.vy=(b.y<34?-1:1)*lvR(7,11);b.out=0;h.par=1}return}
   if(H.out=='miss'){b.out=1;b.z=0;h.ph='after';h.until=LV.tm+1.3;return}
   b.vx=-dir*lvR(4,8);b.vy=lvR(-6,6);h.ph='after';h.until=LV.tm+1.6;
@@ -1406,7 +1417,7 @@ function lvHL(){
     if(b.own&&b.own.s==o&&!h.icp){h.icp=1;const j=lvChoose(o,b.own.i,.1,false);if(j>=0){lvPass(o,b.own.i,j,true);return}}
     if(b.set||b.out||b.net){b.set=b.out=b.net=0}
     const w=lvNear(s,b.x,b.y,false);if(w<0){lvEndHL();return}const q=LV.pl[s][w];LV.force[s+':'+w]={x:b.x,y:b.y,r:1,until:tm+.3};
-    if(lvD(q,b)<1.2||tm-h.t0>3){q.x+=(b.x-q.x)*.8;q.y+=(b.y-q.y)*.8;lvGain(s,w);h.ph='build'}return}
+    if(lvD(q,b)<1.2){lvGain(s,w);h.ph='build'}else if(tm-h.t0>6)lvEndHL();return}
   if(h.ph=='build'){
     if(b.fl||!b.own)return;if(b.own.s!=s){h.ph='win';h.icp=0;return}
     const ci=b.own.i,c=LV.pl[s][ci],u=lvU(s,c.x),late=tm-h.t0>13,ln=LV.ln[s],P=lvP(s,h.si);
@@ -1424,7 +1435,7 @@ function lvHL(){
       const q=LV.pl[s][h.si],qu=lvU(s,q.x);
       if(!h.off&&qu>ln+.1&&!late){LV.nx=tm+.2;return}/* forvet ofsayttan dönsün */
       if(h.off&&qu<=ln+.5&&!late){h.go=1;LV.force[s+':'+h.si]={x:lvU(s,ln+lvR(2,4)),y:h.spot.y,r:1,until:tm+.6};LV.nx=tm+.25;return}
-      h.go=1;lvPassTo(s,ci,h.si,h.spot.x,h.spot.y,Math.max(14,lvD(c,h.spot)/1.1),h.off?{off:1}:null);return}
+      h.go=1;lvPassTo(s,ci,h.si,h.spot.x,h.spot.y,Math.max(14,lvD(c,h.spot)/1.1),h.off?{off:1}:null);if(!h.off&&LV.ball.fl)h.spot={x:LV.ball.fl.bx,y:LV.ball.fl.by};return}
     h.n--;let j=lvChoose(s,ci,.5,true);if(j<0)j=h.si;lvPass(s,ci,j,false);return}
   if(h.ph=='setp'){if(tm>=h.until){if(h.ty=='corner')lvCross();else{h.ph='runup';h.until=tm}}return}
   if(h.ph=='runup'){const q=LV.pl[s][h.si];LV.force[s+':'+h.si]={x:b.x-(s==0?.5:-.5),y:b.y,v:4,until:tm+.3};if(lvD(q,b)<1.1||tm>h.until+2.5)lvShoot();return}
@@ -1442,7 +1453,7 @@ function lvMove(dt){
   [0,1].forEach(s=>{const inP=LV.poss==s,base=lvBase(s),gx=s==0?0:PW,I=lvI(s);let pr=-1,cv=-1;
     if(inP&&I.ta){let md=9;base.forEach(p=>{if(p.sl=='O'&&p.id!=null&&p.d<md){md=p.d;LV.anc=p.i}})}
     if(!inP&&!(h&&h.hold)&&!b.net){const L=[];LV.pl[s].forEach((q,i)=>{if(i>0&&lvAlive(s,i))L.push([lvD(q,b),i])});L.sort((a,c)=>a[0]-c[0]);pr=L[0]?L[0][1]:-1;cv=L[1]?L[1][1]:-1}
-    const ch=loose?lvNear(s,b.x,b.y,true):-1;
+    const ch=loose?(b.tg&&LV.tm<b.tg.until?(b.tg.s==s?b.tg.i:-1):lvNear(s,b.x,b.y,true)):-1;
     base.forEach(p=>{const q=LV.pl[s][p.i];if(p.id==null){q.off=1;return}q.off=0;
       const P=lvP(s,p.i),vm=P.vmax,f=LV.force[s+':'+p.i],car=b.own&&b.own.s==s&&b.own.i==p.i;let tx,ty,sp;
       if(car&&!b.set){const d=lvDrib(s,p.i);tx=d.x;ty=d.y;sp=Math.min(d.sp,vm)}
@@ -1467,11 +1478,12 @@ function lvBall(dt){const b=LV.ball;
     if(fl.shot){lvShotEnd();return}
     if(fl.off&&LV.hl){/* ofsayt: top ofsayttaki oyuncuya ulaşınca bayrak kalkar, hakem düdük çalar */
       const h=LV.hl;LV.flag={a:h.H.s,until:LV.tm+2.6};b.set=1;h.ph='offend';h.until=LV.tm+1.8;if(h.H.t)lvCap(h.H.t);return}
-    if(fl.to){const q=LV.pl[fl.to.s][fl.to.i];if(lvAlive(fl.to.s,fl.to.i)&&(lvD(q,b)<4||LV.hl)){q.x+=(b.x-q.x)*.7;q.y+=(b.y-q.y)*.7;lvGain(fl.to.s,fl.to.i);if(fl.hd&&LV.hl)lvShoot();return}
-      b.vx=(fl.bx-fl.ax)/fl.dur*.35;b.vy=(fl.by-fl.ay)/fl.dur*.35}
+    if(fl.to){const q=LV.pl[fl.to.s][fl.to.i];if(lvAlive(fl.to.s,fl.to.i)&&lvD(q,b)<1.6){lvGain(fl.to.s,fl.to.i);if(fl.hd&&LV.hl)lvShoot();return}
+      b.vx=(fl.bx-fl.ax)/fl.dur*.25;b.vy=(fl.by-fl.ay)/fl.dur*.25;if(lvAlive(fl.to.s,fl.to.i))b.tg={...fl.to,hd:fl.hd,until:LV.tm+3}}
     return}
   if(b.out||b.set||b.net)return;
   b.x+=b.vx*dt;b.y+=b.vy*dt;const k=Math.exp(-1.3*dt);b.vx*=k;b.vy*=k;if(b.x<.5||b.x>PW-.5)b.vx*=-.5;if(b.y<.5||b.y>PH-.5)b.vy*=-.5;b.x=clamp(b.x,.5,PW-.5);b.y=clamp(b.y,.5,PH-.5);
+  if(b.tg&&LV.tm<b.tg.until){const g=b.tg,q=LV.pl[g.s][g.i];if(lvAlive(g.s,g.i)&&lvD(q,b)<1.1){lvGain(g.s,g.i);if(g.hd&&LV.hl)lvShoot()}return}
   let bs=-1,bi=-1,bd=1.1;[0,1].forEach(s=>LV.pl[s].forEach((q,i)=>{if(!lvAlive(s,i))return;const d=lvD(q,b);if(d<bd){bd=d;bs=s;bi=i}}));
   if(bs>=0&&LV.hl&&(LV.hl.ph=='build'||LV.hl.ph=='win'))lvGain(bs,bi);
 }
