@@ -589,7 +589,7 @@ function hlPush(M,s,o){if(!M.hls)return;const E=M._e,L=EP.hl;
   /* direkten dönen topun takibi aynı pozisyonun devamıdır */
   if(o.reb){const P=M.hls[M.hls.length-1];if(P&&(P.out=='post'||P.out=='save')&&P.pst=='reb'&&!P.reb){P.reb={sh:o.sh,out:o.out,t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};return}}
   if(!(o.out=='goal'||o.out=='nogoal'||o.out=='post'||o.pen||(o.xg??0)>=L.big||(o.out=='save'&&(o.xg??0)>=L.save)))return;
-  const H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,pst:o.pst||null,kd:o.out=='off'?null:E.sk,sp:E.sp||null,g:E.gsnap&&E.sp?E.gsnap:null,ch:E.ch.slice(-6).map(x=>({...x})),t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
+  const H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,pst:o.pst||null,kd:o.out=='off'?null:E.sk,sp:E.sp||null,g:E.gsnap&&E.sp?E.gsnap:null,ch:E.ch.slice(o.out=='goal'||o.pen?-10:-6).map(x=>({...x})),t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
 /* ---- karar ve uygulama ---- */
 function engAct(M,say){
   const E=M._e,s=E.s,C=ctxOf(M,s);if(!E.c||!C.ps.includes(E.c))E.c=carrierAt(M,s,E.b,E.l);

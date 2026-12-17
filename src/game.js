@@ -999,13 +999,14 @@ function lvStartHL(H){
   const sp=off?[lvR(88,95),lvR(24,44)]:H.k==2?[lvR(80,86.5),lvR(22,46)]:H.k==3?[lvR(94,99),lvR(29,39)]:H.k==1?[lvR(84,92),lvR(22,46)]:[lvR(86,95),lvR(24,44)];
   h.spot={x:lvU(s,sp[0]),y:sp[1]};
   if(H.pre)lvCap(H.pre);
-  if(H.ch&&H.ch.length&&!H.pen){/* motorun gerçek olay zinciri */
-    const ch=H.ch;
+  const pch=H.pen&&H.ch?H.ch.filter(x=>x.t!='pen'&&x.t!='fk'&&x.t!='corner'):null;
+  if(H.ch&&H.ch.length&&(!H.pen||pch.length)){/* motorun gerçek olay zinciri; penaltıda faule kadar olan atak */
+    const ch=H.pen?pch:H.ch;if(H.pen)h.penAfter=1;
     /* duran top doğrudan şutla bittiyse duran top kurulumu */
     if(ch[0].t=='corner'&&H.kd=='cornerHead'){h.ai=ch[0].a;lvSetup(H);return lvSet(h,'corner')}
     if(ch[0].t=='fk'&&(H.kd=='fk'||H.kd=='cornerHead'&&ch[1]&&ch[1].t=='cross')){const f=ch[0];h.fkp=lvZone(s,f.b,f.l);if(H.kd=='fk')h.fkp={x:lvU(s,lvR(77,86)),y:clamp(h.fkp.y,24,44)};/* direkt vuruş 19–28 m */if(ch[1]&&ch[1].t=='cross'){h.ai=f.a;lvSetup(H,h.fkp);return lvSet(h,'fkc')}lvSetup(H,h.fkp);return lvSet(h,'fk')}
     /* açık oyun: ikinci toptan devam eden duran top başlangıcı atlanır, en fazla son 4 adım */
-    let it=ch.filter((x,i)=>!(i<ch.length-1&&(x.t=='corner'||x.t=='fk')));if(it.length>4)it=it.slice(-4);
+    let it=ch.filter((x,i)=>!(i<ch.length-1&&(x.t=='corner'||x.t=='fk')));const mx=H.out=='goal'||H.pen?8:4;/* gol ve penaltıda atağın gelişimi daha uzun gösterilir */if(it.length>mx)it=it.slice(-mx);
     let st=0,sb,sl,car;if(it[0].t=='win'){sb=it[0].b;sl=it[0].l;car=it[0].a;st=1}else{const f=it[0];car=f.a;sl=f.l;sb=f.a==0?-1:Math.max(0,f.b-({prog:1,long:2,thru:1,drib:1,cross:1}[f.t]||0))}
     h.sc=it.slice(st);h.k=0;{const L=h.sc[h.sc.length-1],kd=H.kd||'';/* son pası alacak oyuncu şut/kafa bölgesine önceden koşar */
       if(L&&L.r!=null&&L.t!='thru'&&!h.off){const yl=s==0?[14,34,54][L.l]:[54,34,14][L.l];
@@ -1121,7 +1122,9 @@ function lvHL(){
     if(h.hr!=null&&h.hr!==ci&&lvAlive(s,h.hr)&&!LV.ball.fl){const lu=lvU(s,h.hs.x),cu=h.sc[h.sc.length-1].t=='cross'?lu:Math.min(lu,LV.ln[s]-.5);LV.force[s+':'+h.hr]={x:lvU(s,cu),y:h.hs.y,r:.85,until:tm+.3}}
     if(h.dto){if(lvD(c,h.dto)<2||tm>h.dtu){h.dto=null;LV.nx=tm+.15}else return}
     if(tm<LV.nx)return;const st=h.sc[h.k];
-    if(!st){if(h.off){LV.flag={a:s,until:tm+2.6};b.set=1;h.ph='offend';h.until=tm+1.8;if(h.H.t)lvCap(h.H.t);return}
+    if(!st){if(h.penAfter==1){/* faul: düdük, kısa bekleme, sonra penaltı dizilişi */h.penAfter=2;b.vx=b.vy=0;LV.force={};lvCap('Faul! Hakem penaltı noktasını gösteriyor');LV.nx=tm+1.8;return}
+      if(h.penAfter==2){h.penAfter=0;lvSet(h,'pen');return}
+      if(h.off){LV.flag={a:s,until:tm+2.6};b.set=1;h.ph='offend';h.until=tm+1.8;if(h.H.t)lvCap(h.H.t);return}
       if(!h.cr){h.cr=1;const sp=lvShotSpot(h.H,c);if(sp&&lvD(c,sp)>2.5){h.dto=sp;h.dsp=sp.f?.8:.72;h.dtu=tm+Math.min(3.5,lvD(c,sp)/(lvP(s,ci).vmax*h.dsp)+.4);
         if(sp.f)LV.force[o+':0']={x:lvU(s,lvR(97.5,99.5)),y:34+(sp.y-34)*.5,v:5.5,until:h.dtu+1.5};return}}
       lvShoot();return}
@@ -1475,6 +1478,6 @@ V.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const T=
   else if(c=='fxw')fxw=+e.target.value;else if(c=='clen')cLen=+e.target.value;else if(c=='tpos')tf.pos=e.target.value;else if(c=='tlg')tf.lg=e.target.value;else if(c=='tyg')tf.yg=e.target.checked;else if(c=='tfit')tf.fit=e.target.checked;else return;render()});
 V.addEventListener('input',e=>{if(e.target.dataset.c=='tq'){tf.q=e.target.value;const p=e.target.selectionStart;render();const i=V.querySelector('[data-c=tq]');i.focus();i.setSelectionRange(p,p)}});
 /* test kancası: yalnızca denge testleri için */
-window.__mm={geoTest,GX,get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,presD,pRel,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
+window.__mm={geoTest,GX,lvStartHL,get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,presD,pRel,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
 render();
 }
