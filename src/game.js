@@ -895,7 +895,7 @@ let LV=null,lvFin=null;
 const PW=105,PH=68,lvR=(a,b)=>a+Math.random()*(b-a),lvU=(s,x)=>s==0?x:PW-x,lvD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const lvOn=()=>!!(M&&mtab=='cn'&&LV&&(LV.cv.isConnected||document.getElementById('lvc')));
 const lvBusy=()=>lvOn()&&!!(LV.hl||LV.q.length);
-function liveHtml(){return `<div class="live"><canvas id="lvc" width="1050" height="680" role="img" aria-label="Canlı maç: sahadaki oyuncular ve top"></canvas><p class="lvcap" id="lvcap">${esc(LV&&LV.cap!=null?LV.cap:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'')}</p></div>`}
+function liveHtml(){return `<div class="live"><canvas id="lvc" width="1050" height="680" role="img" aria-label="Canlı maç: sahadaki oyuncular ve top"></canvas><p class="lvcap${LV&&LV.hl?' low':''}" id="lvcap" aria-live="polite" style="${lvCapSty(LV&&LV.cap!=null?LV.capS:M.ev[0]?M.ev[0].s:null)}">${esc(LV&&LV.cap!=null?LV.cap:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'')}</p></div>`}
 function lvBase(s){const T=G.T[M.t[s]],co=(M.cs&&M.cs[s])||coords(T.f);return M.lu[s].map((id,i)=>{const c=co[i]||[50,50];return{id,i,d:clamp((90-c[1])/70,0,1.05),w:(s==0?c[0]:100-c[0])/100*PH,sl:M.sl[s][i]}})}
 const lvAlive=(s,i)=>M.lu[s][i]!=null,lvI=s=>S2I(M.m[s]);
 function lvNear(s,x,y,gk,ex){let bi=-1,bd=1e9;LV.pl[s].forEach((q,i)=>{if(!lvAlive(s,i)||(!gk&&i==0)||i===ex)return;const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;bi=i}});return bi}
@@ -964,6 +964,7 @@ function lvChoose(s,i,fw,noGk,pref){
 /* top sürme: önü boşsa ve tekniği yetiyorsa sürer, değilse topu korur */
 function lvSpace(s,q){let m=99;const dir=s==0?1:-1;LV.pl[1-s].forEach((o,k)=>{if(!lvAlive(1-s,k))return;const dx=(o.x-q.x)*dir;if(dx<-1)return;m=Math.min(m,Math.hypot(o.x-q.x,o.y-q.y))});return m}
 function lvDrib(s,i){const h=LV.hl,q=LV.pl[s][i],P=lvP(s,i);
+  if(h&&h.ph=='prev'&&h.H.s!=s)return h.pdto?{...h.pdto,sp:P.vmax*.6}:{x:q.x,y:q.y,sp:1};
   if(h&&h.sc&&h.H.s==s)return h.dto?{...h.dto,sp:P.vmax*(h.dsp||.6)}:{x:q.x+(s==0?.6:-.6),y:q.y,sp:1.5};
   if(h&&h.H.s==s){if(i==h.si&&h.ph=='build')return{...h.spot,sp:P.vmax*.62};if(i==h.ci)return{...h.cs,sp:P.vmax*.66}}
   const u=lvU(s,q.x),sp=lvSpace(s,q),cap=h?95:Math.min(80,LV.ln[s]-1);
@@ -1006,13 +1007,18 @@ function lvStartHL(H){
     if(ch[0].t=='corner'&&H.kd=='cornerHead'){h.ai=ch[0].a;lvSetup(H);return lvSet(h,'corner')}
     if(ch[0].t=='fk'&&(H.kd=='fk'||H.kd=='cornerHead'&&ch[1]&&ch[1].t=='cross')){const f=ch[0];h.fkp=lvZone(s,f.b,f.l);if(H.kd=='fk')h.fkp={x:lvU(s,lvR(77,86)),y:clamp(h.fkp.y,24,44)};/* direkt vuruş 19–28 m */if(ch[1]&&ch[1].t=='cross'){h.ai=f.a;lvSetup(H,h.fkp);return lvSet(h,'fkc')}lvSetup(H,h.fkp);return lvSet(h,'fk')}
     /* açık oyun: ikinci toptan devam eden duran top başlangıcı atlanır, en fazla son 4 adım */
-    let it=ch.filter((x,i)=>!(i<ch.length-1&&(x.t=='corner'||x.t=='fk')));const mx=H.out=='goal'||H.pen?8:4;/* gol ve penaltıda atağın gelişimi daha uzun gösterilir */if(it.length>mx)it=it.slice(-mx);
+    let it=ch.filter((x,i)=>!(i<ch.length-1&&(x.t=='corner'||x.t=='fk')));const mx=H.out=='goal'||H.pen?8:6;const cut=it.length>mx;/* gol ve penaltıda atağın gelişimi daha uzun gösterilir */if(it.length>mx)it=it.slice(-mx);
     let st=0,sb,sl,car;if(it[0].t=='win'){sb=it[0].b;sl=it[0].l;car=it[0].a;st=1}else{const f=it[0];car=f.a;sl=f.l;sb=f.a==0?-1:Math.max(0,f.b-({prog:1,long:2,thru:1,drib:1,cross:1}[f.t]||0))}
     h.sc=it.slice(st);h.k=0;{const L=h.sc[h.sc.length-1],kd=H.kd||'';/* son pası alacak oyuncu şut/kafa bölgesine önceden koşar */
       if(L&&L.r!=null&&L.t!='thru'&&!h.off){const yl=s==0?[14,34,54][L.l]:[54,34,14][L.l];
         if(L.t=='cross'){h.hr=L.r;h.hs={x:lvU(s,lvR(93,98.5)),y:34+lvR(-5,5)}}
         else if(/edge/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(80,86)),y:kd=='edge'?clamp(yl,24,44):yl}}
-        else if(/box/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(88,94)),y:kd=='box'?clamp(yl,26,42):yl}}}}const g0=h.sc[0]&&h.sc[0].g,c=lvSetup(H,g0?{x:lvU(s,g0.bu),y:s==0?g0.by:PH-g0.by}:lvZone(s,sb,sl),car);
+        else if(/box/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(88,94)),y:kd=='box'?clamp(yl,26,42):yl}}}}{/* top rakipten kapılarak başladıysa: önce rakibin son atak adımları, sonra topun kazanılması */
+      const PT=['prog','short','back','long','thru','drib','cross'];let pv=!cut&&it[0].t=='win'&&H.pv?H.pv.filter(x=>PT.includes(x.t)&&lvAlive(o,x.a)):[];pv=pv.slice(-Math.max(0,Math.min(3,10-h.sc.length)));
+      if(pv.length){const p0=pv[0],pg=p0.g,ps=pg?{x:lvU(o,pg.bu),y:o==0?pg.by:PH-pg.by}:lvZone(o,Math.max(0,p0.b-1),p0.l),c=lvSetup({...H,s:o,k:0},ps,p0.a);
+        if(pg){lvSnap(o,pg,true);const b=LV.ball;if(c>=0){const q=LV.pl[o][c];q.x=b.x-(o==0?.7:-.7);q.y=b.y}}
+        h.pv=pv;h.pk=0;h.ph='prev';if(c>=0)lvGain(o,c);else{h.ph='win';h.icp=0}return}}
+      const g0=h.sc[0]&&h.sc[0].g,c=lvSetup(H,g0?{x:lvU(s,g0.bu),y:s==0?g0.by:PH-g0.by}:lvZone(s,sb,sl),car);
       if(g0){lvSnap(s,g0,true);const b=LV.ball;if(c>=0){const q=LV.pl[s][c];q.x=b.x-(s==0?.7:-.7);q.y=b.y}}
       if(c>=0)lvGain(s,c);else h.ph='win';return}
   const c0=H.pen||(H.k==3&&/korner/i.test(t))||(H.k==2&&/serbest/i.test(t))?-1:lvSetup(H);
@@ -1110,6 +1116,16 @@ function lvEndHL(){LV.hl=null;LV.force={};LV.flag=null;if(!LV.q.length)lvApply()
 function lvHL(){
   const h=LV.hl,s=h.H.s,o=1-s,b=LV.ball,tm=LV.tm;
   if(tm-h.t0>24&&h.ph!='cele'){lvEndHL();return}
+  if(h.ph=='prev'){/* rakibin atağı (motor zinciri), ardından top kaybı */
+    if(b.fl||!b.own)return;if(b.own.s==s){h.ph='build';h.t0=tm;return}
+    const ci=b.own.i,c=LV.pl[o][ci];
+    if(h.pdto){if(lvD(c,h.pdto)<2||tm>h.pdtu){h.pdto=null;LV.nx=tm+.15}else return}
+    if(tm<LV.nx)return;const st=h.pv[h.pk];
+    if(!st){h.ph='win';h.icp=0;h.t0=tm;return}
+    h.pk++;const z=st.tu!=null?{x:lvU(o,st.tu),y:o==0?st.tv:PH-st.tv}:lvZone(o,st.b,st.l);
+    {const nx=h.pv[h.pk];if(nx&&nx.g)lvSnap(o,nx.g,false,3)}
+    if(st.t=='drib'||st.r==null||st.r===ci||!lvAlive(o,st.r)){h.pdto=z;h.pdtu=tm+2.5;return}
+    lvPassTo(o,ci,st.r,z.x,z.y,st.t=='long'?22:null);return}
   if(h.ph=='win'){/* rakipte olan top: pas araya girilerek ya da serbest top kapılarak alınır */
     if(b.fl)return;if(b.own&&b.own.s==s){h.ph='build';return}
     if(b.own&&b.own.s==o&&!h.icp){h.icp=1;const j=lvChoose(o,b.own.i,.1,false);if(j>=0){lvPass(o,b.own.i,j,true);return}}
@@ -1164,19 +1180,23 @@ function lvHL(){
 function lvSteer(q,tx,ty,sp,dt,acc){const dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);let vx=0,vy=0;if(d>.05&&sp>0){const v=Math.min(sp,d*1.8);vx=dx/d*v;vy=dy/d*v}
   const ax=vx-q.vx,ay=vy-q.vy,a=Math.hypot(ax,ay),m=(acc||5)*dt;if(a>m){q.vx+=ax/a*m;q.vy+=ay/a*m}else{q.vx=vx;q.vy=vy}
   q.x=clamp(q.x+q.vx*dt,-2,PW+2);q.y=clamp(q.y+q.vy*dt,-2,PH+2)}
+/* yuvarlanan topa ulaşma süresi: topun t saniye sonraki yeri ile oyuncunun koşabileceği mesafe */
+function lvTT(s,i){const q=LV.pl[s][i],b=LV.ball,vm=lvP(s,i).vmax,k=b.hop?.4:1.3;for(let t=0;t<=3;t+=.1){const f=(1-Math.exp(-k*t))/k,px=b.x+b.vx*f,py=b.y+b.vy*f;if(Math.hypot(px-q.x,py-q.y)<=vm*Math.max(0,t-.15)+1)return t}return 9}
+function lvChaser(s){let bi=-1,bt=99;LV.pl[s].forEach((q,i)=>{if(!lvAlive(s,i))return;if(i==0&&lvD(q,LV.ball)>14)return;const t=lvTT(s,i);if(t<bt){bt=t;bi=i}});return[bi,bt]}
 function lvMove(dt){
   const b=LV.ball,h=LV.hl,loose=!b.own&&!b.fl&&!b.out&&!b.set&&!b.net;
   LV.ln=[lvLine(0),lvLine(1)];
   [0,1].forEach(s=>{const inP=LV.poss==s,base=lvBase(s),gx=s==0?0:PW,I=lvI(s);let pr=-1,cv=-1;
     if(inP&&I.ta){let md=9;base.forEach(p=>{if(p.sl=='O'&&p.id!=null&&p.d<md){md=p.d;LV.anc=p.i}})}
     if(!inP&&!(h&&h.hold)&&!b.net){const L=[];LV.pl[s].forEach((q,i)=>{if(i>0&&lvAlive(s,i))L.push([lvD(q,b),i])});L.sort((a,c)=>a[0]-c[0]);pr=L[0]?L[0][1]:-1;cv=L[1]?L[1][1]:-1}
-    const ch=loose?(b.tg&&LV.tm<b.tg.until?(b.tg.s==s?b.tg.i:-1):lvNear(s,b.x,b.y,true)):-1;
+    let ch=-1,chv=.95;if(loose){if(b.tg&&LV.tm<b.tg.until){/* pas hedefini kaçırdı: topa en önce ulaşacak oyuncu hareketlenir; rakip de baskıya gelir */
+        const[ci,ct]=lvChaser(s);ch=ci;if(b.tg.s==s&&lvAlive(s,b.tg.i)&&!(ct<lvTT(s,b.tg.i)-.35))ch=b.tg.i;if(b.tg.s!=s)chv=.8}else ch=lvNear(s,b.x,b.y,true)}
     base.forEach(p=>{const q=LV.pl[s][p.i];if(p.id==null){q.off=1;return}q.off=0;
       const P=lvP(s,p.i),vm=P.vmax,f=LV.force[s+':'+p.i],car=b.own&&b.own.s==s&&b.own.i==p.i;let tx,ty,sp;
       if(car&&!b.set){const d=lvDrib(s,p.i);tx=d.x;ty=d.y;sp=Math.min(d.sp,vm)}
       else if(f&&LV.tm<f.until){if(f.fol){const r=LV.pl[f.fol.s][f.fol.i];tx=r.x+f.ox;ty=r.y+f.oy}else{tx=f.x;ty=f.y}sp=f.v||vm*(f.r||.9)}
       else if(h&&h.hold){if(q.hx!=null){const t=LV.tm,k=p.i+s*11;tx=q.hx+.6*Math.sin(t*1.3+k*1.7);ty=q.hy+.6*Math.cos(t*1.1+k*2.3);sp=1.1}else{tx=q.x;ty=q.y;sp=0}}
-      else if(p.i==ch){tx=b.x;ty=b.y;sp=vm*.95}
+      else if(p.i==ch){const t=Math.min(1.2,lvTT(s,p.i)),k=b.hop?.4:1.3,f=(1-Math.exp(-k*t))/k;tx=b.x+b.vx*f;ty=b.y+b.vy*f;sp=vm*chv}
       else if(p.i==pr||p.i==cv){const d=Math.hypot(gx-b.x,34-b.y)||1,k=p.i==pr?1.4:I.pr?4:9;tx=b.x+(gx-b.x)/d*k;ty=b.y+(34-b.y)/d*k;
         sp=p.i==pr?vm*Math.min(1,(.68+P.cal*.012)*(I.pr?1.12:1))*(h?.7:1):vm*(I.pr?.8:.6)}
       else{const t=lvShape(s,p,inP);tx=t[0];ty=t[1];const d=Math.hypot(tx-q.x,ty-q.y);sp=d<1.2?0:Math.min(vm*(.5+P.cal*.015),1.2+d*.35)}
@@ -1196,22 +1216,25 @@ function lvBall(dt){const b=LV.ball;
     if(fl.off&&LV.hl){/* ofsayt: top ofsayttaki oyuncuya ulaşınca bayrak kalkar, hakem düdük çalar */
       const h=LV.hl;LV.flag={a:h.H.s,until:LV.tm+2.6};b.set=1;h.ph='offend';h.until=LV.tm+1.8;if(h.H.t)lvCap(h.H.t);return}
     if(fl.to){const q=LV.pl[fl.to.s][fl.to.i];if(lvAlive(fl.to.s,fl.to.i)&&lvD(q,b)<1.6){lvGain(fl.to.s,fl.to.i);if(fl.reb&&LV.hl)lvReb();else if(fl.hd&&LV.hl)lvShoot();return}
+      if(!fl.hd&&!fl.reb){/* top hedefin değil, yakındaki takım arkadaşının önüne düştü: o alır */let mi=-1,md=1.4;LV.pl[fl.to.s].forEach((r,i)=>{if(lvAlive(fl.to.s,i)&&i>0){const d=lvD(r,b);if(d<md){md=d;mi=i}}});if(mi>=0){lvGain(fl.to.s,mi);return}}
       const lo=fl.h>=1.5&&!fl.hd,kv=fl.hd?.25:lo?.62:.55;b.vx=(fl.bx-fl.ax)/fl.dur*kv;b.vy=(fl.by-fl.ay)/fl.dur*kv;if(lo)b.hop={t0:LV.tm,dur:Math.min(.8,.3+fl.h*.06),h:fl.h*.2};if(lvAlive(fl.to.s,fl.to.i))b.tg={...fl.to,hd:fl.hd,reb:fl.reb,until:LV.tm+3}}
     return}
   if(b.out||b.set||b.net)return;
   if(b.hop){const f=(LV.tm-b.hop.t0)/b.hop.dur;if(f<1)b.z=4*b.hop.h*f*(1-f);else{b.hop=null;b.z=0}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;const k=Math.exp(-(b.hop?.4:1.3)*dt);b.vx*=k;b.vy*=k;if(b.x<.5||b.x>PW-.5)b.vx*=-.5;if(b.y<.5||b.y>PH-.5)b.vy*=-.5;b.x=clamp(b.x,.5,PW-.5);b.y=clamp(b.y,.5,PH-.5);
   if(b.z>1.4)return;
-  if(b.tg&&LV.tm<b.tg.until){const g=b.tg,q=LV.pl[g.s][g.i];if(lvAlive(g.s,g.i)&&lvD(q,b)<1.1){lvGain(g.s,g.i);if(g.reb&&LV.hl)lvReb();else if(g.hd&&LV.hl)lvShoot()}return}
+  if(b.tg&&LV.tm<b.tg.until){const g=b.tg;let gi=-1,gd=1.1;LV.pl[g.s].forEach((q,i)=>{if(!lvAlive(g.s,i))return;const d=lvD(q,b)-(i==g.i?.2:0);if(d<gd){gd=d;gi=i}});
+    if(gi>=0){lvGain(g.s,gi);if(gi==g.i){if(g.reb&&LV.hl)lvReb();else if(g.hd&&LV.hl)lvShoot()}}return}
   let bs=-1,bi=-1,bd=1.1;[0,1].forEach(s=>LV.pl[s].forEach((q,i)=>{if(!lvAlive(s,i))return;const d=lvD(q,b);if(d<bd){bd=d;bs=s;bi=i}}));
   if(bs>=0&&LV.hl&&(LV.hl.ph=='build'||LV.hl.ph=='win'))lvGain(bs,bi);
 }
 /* ---- skor/anlatım senkronu ---- */
-function lvCap(t){LV.cap=t;const c=document.getElementById('lvcap');if(c)c.textContent=t}
+function lvCapSty(s){if(s==null||!M||M.t[s]==null)return'';const T=G.T[M.t[s]];return `background:${T.c1};color:${T.c2}`}
+function lvCap(t,s){LV.cap=t;LV.capS=s!==undefined?s:LV.hl?LV.hl.H.s:null;const c=document.getElementById('lvcap');if(c){c.textContent=t;c.style.cssText=lvCapSty(LV.capS)}}
 function lvScore(fl){[0,1].forEach(k=>{const x=document.getElementById('sc'+k);if(x){x.textContent=LV.shown[k];x.classList.toggle('flash',fl===k)}})}
-function lvApply(){const p=LV.pend;if(!p)return;lvCap(p.cap);LV.shown=[...p.g];lvScore(-1);LV.pend=null}
+function lvApply(){const p=LV.pend;if(!p)return;lvCap(p.cap,p.s);LV.shown=[...p.g];lvScore(-1);LV.pend=null}
 function lvMinute(){/* updMatch'ten her dakika */
-  LV.pend={cap:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'',g:[...M.g]};
+  LV.pend={cap:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:'',s:M.ev[0]?M.ev[0].s??null:null,g:[...M.g]};
   const hs=(M.hls||[]).filter(h=>h.m==M.min&&h.out!='quiet');
   if(hs.length){LV.q.push(...hs);LV.shown=[0,1].map(s=>M.g[s]-LV.q.filter(h=>h.s==s&&h.out=='goal').length);lvScore(-1)}
   else if(!LV.hl&&!LV.q.length)lvApply();
@@ -1222,7 +1245,7 @@ function lvFrame(now,me){
   const raw=Math.min(.05,(now-(LV.last||now))/1000);LV.last=now;
   const busy=LV.hl||LV.q.length,dt=(M.pause||M.done)&&!busy?0:raw*[1,1.3,2.2][speed];
   if(dt>0){LV.tm+=dt;if(!LV.hl&&LV.q.length&&LV.vis<.05)lvStartHL(LV.q.shift());if(LV.hl)lvHL();if(LV.hl||LV.vis>0){lvMove(dt);lvBall(dt)}}
-  LV.vis=clamp(LV.vis+(LV.hl?1:-1)*raw*3.5,0,1);
+  LV.vis=clamp(LV.vis+(LV.hl?1:-1)*raw*3.5,0,1);{const lo=!!LV.hl;if(LV.capLow!==lo){const c=document.getElementById('lvcap');if(c){c.classList.toggle('low',lo);LV.capLow=lo}}}
   lvDraw(now);requestAnimationFrame(t=>lvFrame(t,me))}
 const lvRGB=h=>{h=(h||'#888').replace('#','');if(h.length==3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]},lvCD=(a,b)=>{const x=lvRGB(a),y=lvRGB(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 function lvCols(A,B){/* deplasman forması ev sahibine benziyorsa ikinci renk ya da beyaz/lacivert */

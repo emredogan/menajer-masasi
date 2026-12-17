@@ -111,7 +111,7 @@ function engInit(M){
 }
 const ctxOf=(M,s)=>M._e.ctx[s];
 function carrierAt(M,s,b,l,role){const C=ctxOf(M,s);const c=role?C.ps.find(q=>q.pos==role):null;return c||near(C,b,l,q=>1,true)}
-function setPoss(M,s,b,l,c,tr){const E=M._e;if(E.s!=s){E.ch=[];E.np=0;E.bu=null;E.pid=(E.pid||0)+1}E.s=s;E.nf=0;E.b=b;E.l=l;E.c=c||carrierAt(M,s,b,l);E.tr=tr||0;E.beat=0;E.thru=0}
+function setPoss(M,s,b,l,c,tr){const E=M._e;if(E.s!=s){/* önceki atağın son adımları: top kapılarak başlayan pozisyonun öncesi */E.pch=E.ch&&E.ch.length?E.ch.slice(-4).map(x=>({...x})):null;E.ch=[];E.np=0;E.bu=null;E.pid=(E.pid||0)+1}E.s=s;E.nf=0;E.b=b;E.l=l;E.c=c||carrierAt(M,s,b,l);E.tr=tr||0;E.beat=0;E.thru=0}
 const engLog=(M,o)=>{if(M.say)M._log.push(o)};
 /* ---- karar desteği: aynı olasılık formülleri hem seçimde hem uygulamada kullanılır ---- */
 /* rakibin bölgedeki ortalama özelliği (o bölgede kimin müdahale edeceği belli değil) */
@@ -589,7 +589,7 @@ function hlPush(M,s,o){if(!M.hls)return;const E=M._e,L=EP.hl;
   /* direkten dönen topun takibi aynı pozisyonun devamıdır */
   if(o.reb){const P=M.hls[M.hls.length-1];if(P&&(P.out=='post'||P.out=='save')&&P.pst=='reb'&&!P.reb){P.reb={sh:o.sh,out:o.out,t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};return}}
   if(!(o.out=='goal'||o.out=='nogoal'||o.out=='post'||o.pen||(o.xg??0)>=L.big||(o.out=='save'&&(o.xg??0)>=L.save)))return;
-  const H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,pst:o.pst||null,kd:o.out=='off'?null:E.sk,sp:E.sp||null,g:E.gsnap&&E.sp?E.gsnap:null,ch:E.ch.slice(o.out=='goal'||o.pen?-10:-6).map(x=>({...x})),t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
+  const H={m:M.min,s,k:o.k,pen:o.pen?1:0,sh:o.sh,as:o.as??null,out:o.out,pst:o.pst||null,kd:o.out=='off'?null:E.sk,sp:E.sp||null,g:E.gsnap&&E.sp?E.gsnap:null,ch:E.ch.slice(o.out=='goal'||o.pen?-10:-6).map(x=>({...x})),pv:E.ch.length&&E.ch.length<=(o.out=='goal'||o.pen?10:6)&&E.ch[0].t=='win'&&E.pch?E.pch:null,t:M.ev[0]?M.ev[0].m+"' "+M.ev[0].t:''};if(E.pre){H.pre=E.pre;E.pre=null}M.hls.push(H)}
 /* ---- karar ve uygulama ---- */
 function engAct(M,say){
   const E=M._e,s=E.s,C=ctxOf(M,s);if(!E.c||!C.ps.includes(E.c))E.c=carrierAt(M,s,E.b,E.l);
