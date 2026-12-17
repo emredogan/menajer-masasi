@@ -983,8 +983,11 @@ function lvSetup(H,pos,ci0){/* pozisyon başlangıcı: hücum eden takım topla,
   Object.assign(LV.ref,{x:clamp(b.x+(b.x<52.5?10:-10),6,99),y:clamp(b.y+(b.y<34?13:-13),5,63),vx:0,vy:0});LV.ln=[lvLine(0),lvLine(1)];
   LV.ar[0].x=clamp(LV.ln[0],52.5,PW-1);LV.ar[1].x=clamp(PW-LV.ln[1],1,52.5);
   return c}
+/* motorun karar anında değerlendirdiği konumlar (hücum eden takımın çerçevesinde): canlı görüntü aynı konumları kullanır */
+function lvSnap(s,g,place,dur){if(!g)return;const tA=(u,y)=>({x:lvU(s,u),y:s==0?y:PH-y});
+  for(const[team,arr]of[[s,g.A],[1-s,g.D]])for(const[i,u,y]of arr){if(!lvAlive(team,i))continue;const p=tA(u,y),q=LV.pl[team][i];if(place){q.x=p.x;q.y=p.y;q.vx=q.vy=0}else LV.force[team+':'+i]={x:p.x,y:p.y,r:.95,until:LV.tm+(dur||2.5)}}}
 function lvShotSpot(H,c){/* motorun şut türü -> şutun çekildiği nokta (hücum yönünde metre) */
-  const s=H.s,kd=H.kd,u=lvU(s,c.x);if(H.pen||H.k==3||!kd||/head|fk|pen/i.test(kd))return null;
+  const s=H.s,kd=H.kd,u=lvU(s,c.x);if(H.sp&&!H.pen){const p={x:lvU(s,H.sp[0]),y:s==0?H.sp[1]:PH-H.sp[1]};return lvD(c,p)<2?null:p}if(H.pen||H.k==3||!kd||/head|fk|pen/i.test(kd))return null;
   if(kd=='thru')return u>=95?null:{x:lvU(s,lvR(94,97)),y:clamp(c.y+(34-c.y)*.6,27,41),f:1};
   if(kd=='edge'||kd=='edgeWide'){if(u>=79&&u<=88)return null;const y=kd=='edge'?clamp(c.y,22,46):clamp(c.y,8,60);return{x:lvU(s,u>88?lvR(84,87):lvR(80,86.5)),y}}
   if(u>=88.5)return null;const wide=kd=='boxWide';return{x:lvU(s,lvR(89,95)),y:wide?(c.y<34?lvR(15,23):lvR(45,53)):clamp(c.y,25,43)}}
@@ -1008,7 +1011,9 @@ function lvStartHL(H){
       if(L&&L.r!=null&&L.t!='thru'&&!h.off){const yl=s==0?[14,34,54][L.l]:[54,34,14][L.l];
         if(L.t=='cross'){h.hr=L.r;h.hs={x:lvU(s,lvR(93,98.5)),y:34+lvR(-5,5)}}
         else if(/edge/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(80,86)),y:kd=='edge'?clamp(yl,24,44):yl}}
-        else if(/box/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(88,94)),y:kd=='box'?clamp(yl,26,42):yl}}}}const c=lvSetup(H,lvZone(s,sb,sl),car);if(c>=0)lvGain(s,c);else h.ph='win';return}
+        else if(/box/.test(kd)){h.hr=L.r;h.hs={x:lvU(s,lvR(88,94)),y:kd=='box'?clamp(yl,26,42):yl}}}}const g0=h.sc[0]&&h.sc[0].g,c=lvSetup(H,g0?{x:lvU(s,g0.bu),y:s==0?g0.by:PH-g0.by}:lvZone(s,sb,sl),car);
+      if(g0){lvSnap(s,g0,true);const b=LV.ball;if(c>=0){const q=LV.pl[s][c];q.x=b.x-(s==0?.7:-.7);q.y=b.y}}
+      if(c>=0)lvGain(s,c);else h.ph='win';return}
   const c0=H.pen||(H.k==3&&/korner/i.test(t))||(H.k==2&&/serbest/i.test(t))?-1:lvSetup(H);
   if(H.pen){lvSetup(H);return lvSet(h,'pen')}
   if(H.k==3&&/korner/i.test(t)){lvSetup(H);return lvSet(h,'corner')}
@@ -1120,7 +1125,8 @@ function lvHL(){
       if(!h.cr){h.cr=1;const sp=lvShotSpot(h.H,c);if(sp&&lvD(c,sp)>2.5){h.dto=sp;h.dsp=sp.f?.8:.72;h.dtu=tm+Math.min(3.5,lvD(c,sp)/(lvP(s,ci).vmax*h.dsp)+.4);
         if(sp.f)LV.force[o+':0']={x:lvU(s,lvR(97.5,99.5)),y:34+(sp.y-34)*.5,v:5.5,until:h.dtu+1.5};return}}
       lvShoot();return}
-    h.k++;const last=h.k>=h.sc.length,z=lvZone(s,st.b,st.l);
+    h.k++;const last=h.k>=h.sc.length,z=st.tu!=null?{x:lvU(s,st.tu),y:s==0?st.tv:PH-st.tv}:lvZone(s,st.b,st.l);
+    {const nx=h.sc[h.k];lvSnap(s,nx?nx.g:h.H.g,false,3)}/* sonraki karar anındaki konumlara */
     if(st.t=='drib'||st.r==null||st.r===ci||!lvAlive(s,st.r)){h.dto=z;h.dtu=tm+2.5;return}
     if(st.t=='cross'&&last){const k=h.si;h.si=st.r;h.spot=h.hs||lvZone(s,3,1);lvCross();h.si=k;return}
     if(st.t=='cross'){const nx=h.sc[h.k];const to=nx&&nx.a!=null&&lvAlive(s,nx.a)?nx.a:st.r,z2=lvZone(s,2,1);lvPassTo(s,ci,to,z2.x,z2.y,18);return}
@@ -1469,6 +1475,6 @@ V.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const T=
   else if(c=='fxw')fxw=+e.target.value;else if(c=='clen')cLen=+e.target.value;else if(c=='tpos')tf.pos=e.target.value;else if(c=='tlg')tf.lg=e.target.value;else if(c=='tyg')tf.yg=e.target.checked;else if(c=='tfit')tf.fit=e.target.checked;else return;render()});
 V.addEventListener('input',e=>{if(e.target.dataset.c=='tq'){tf.q=e.target.value;const p=e.target.selectionStart;render();const i=V.querySelector('[data-c=tq]');i.focus();i.setSelectionRange(p,p)}});
 /* test kancası: yalnızca denge testleri için */
-window.__mm={get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,presD,pRel,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
+window.__mm={geoTest,GX,get LV(){return LV},get M(){return M},EP,explain,engCtx,zmaps,evalOpts,proxyAt,shotEst,presD,pRel,ser:()=>JSON.stringify(G,REPL).length,ATT,trainWeek,PR,bestIns,I0,S2I,insTxt,INS,get G(){return G},curFx,euDue,takeJob,jobOffers,newGame,endWeek,newSeason,newMatch,step,store,userFx,lines,slots,pickXI,table,ov,val,wageBill,revOf,cap,power};
 render();
 }
