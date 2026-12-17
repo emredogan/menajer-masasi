@@ -1436,7 +1436,7 @@ function act(a,x){
     case 'quick':kick(true);return;
     case 'tac':view='tactics';break;
     case 'spd':speed=+x;try{localStorage.setItem('mm-speed',x)}catch(e){}break;
-    case 'pause':M.pause=true;clearTimeout(timer);save();break;
+    case 'pause':M.pause=true;M.tac=true;clearTimeout(timer);save();break;/* mola: doğrudan taktik ekranı */
     case 'resume':M.pause=false;M.tac=false;render();run();return;
     case 'skip':clearTimeout(timer);lvFin=null;LV=null;M.pause=false;while(!M.done)step(M,M.say);store(mFx(M),M);save();break;
     case 'mins':{const[k,v]=x.split(':'),c=S2I(M.m[M.us]);if(c[k]==+v)return;M.m[M.us]={...c,[k]:+v};const d=INS.find(q=>q[0]==k);M.say(`${T.n}: ${d[1].toLocaleLowerCase('tr')} → ${d[2][+v].toLocaleLowerCase('tr')}.`,'',M.us);save();break}

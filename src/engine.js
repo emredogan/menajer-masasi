@@ -46,14 +46,14 @@ const EP={
   /* top sürme */
   drib:{base:.5,k:.014,press:.08,adv:.6,tack:[0,-.03,.04]},
   /* faul ve kart */
-  foul:{box:.035,/* savunmacının kendi bölgesine göre faul eğilimi (hücum yönünde bant 0..3; kendi ceza sahası önünde daha dikkatli) */zone:[.8,1.1,.4,.1],dribFail:.2417,contest:.06445,agr:.7,t:[1,.72,1.4],tkl:.03,yellow:.18,tYellow:[1,.75,1.35],counterStop:1.8,red:.0015,dogso:.0264,pen:1,inj:.012,injHard:1.6},
+  foul:{box:.035,/* savunmacının kendi bölgesine göre faul eğilimi (hücum yönünde bant 0..3; kendi ceza sahası önünde daha dikkatli) */zone:[.8,1.1,.4,.1],dribFail:.2417,contest:.06445,agr:.7,t:[1,.72,1.25],booked:.55,tkl:.03,yellow:.18,tYellow:[1,.75,1.15],counterStop:1.8,red:.0015,dogso:.0264,pen:1,inj:.012,injHard:1.6},
   /* orta ve kafa */
   cross:{/* ortayı kontrol eden oyuncu: savunma topa dönükken yakalanır (kısa süreli dağınıklık) */scr:.6,base:.06,ort:.012,air:.02,claim:.012,corner:.1795,keep:.25,boxA:1},
   corner:{head:.1708,ort:.02,air:.02,second:.33},
   /* xG: durumsal temel değer (gösterilen beklenen gol) */
   xg:{reb:.3,box:.12,boxWide:.055,edge:.04,edgeWide:.02,thru:.28,head:.1,cornerHead:.085,fkDirect:.055,pen:.76,counter:1.35,beat:1.25,press:.3,pressCap:1.6,buildN:5,build:.6},
   /* şut sonucu: beceri, soğukkanlılık, kaleci */
-  shot:{penSk:.015,penGk:.012,sk0:.805,skK:.015,sog:.01,cond:.15,gk0:1.13,gkK:.012,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,maxG:.92,post:.07,postReb:.3,postClr:.35,saveReb:.5,catch0:.55,catchK:.02,parryCorner:.3852,blockCorner:.321},
+  shot:{penSk:.015,penGk:.012,sk0:.805,skK:.015,sog:.01,cond:.15,gk0:1.13,gkK:.012,block0:.06,blockK:.16,blockMax:.4,blockEdge:.08,ot0:.4,otK:.02,otBox:.08,otHead:-.05,otD0:.8,otDK:.019,otThru:.05,maxG:.92,post:.045,postReb:.3,postClr:.35,saveReb:.5,catch0:.55,catchK:.02,parryCorner:.3852,blockCorner:.321},
   /* geçiş: top kazanıldığında rakibin dağınıklığı */
   trans:{defD:.35,base:3,k:.25,deep:.4,/* geçiş üstünlüğünün aksiyondan sonra kalan payı: ileri oyun savunmayı dağınık yakalamaya devam eder, geri/yan pas ve topu bekletme savunmaya yerleşme zamanı verir */keep:{fwd:.8,lat:.5,back:.25,hold:.2,carry:.9},def:.6,fwd:2,shot:.2},
   /* kondisyon (dakika başı) */
@@ -488,7 +488,7 @@ function doDrib(M,say,go){const E=M._e,s=E.s,o=1-s,C=ctxOf(M,s),D=ctxOf(M,o),c=E
   if(!go&&R()<p){M.dw[s]++;M.rt[c.p.id]+=EP.rt.drib;E.beat=1;E.nf=0;E.tr*=EP.trans.keep.carry;if(R()<EP.dec.adv&&b<3){if(b==2){M.bx[s]++;if(say&&Math.random()<.35)say(tx('dr',{n:c.p.n}),'',s)}if(b==1)M.ft[s]++;E.b=b+1}else if(l!=1)E.l=1;E.ch.push({t:'drib',a:c.i,b:E.b,l:E.l});return}
   M.rt[c.p.id]+=EP.rt.dribFail;
   /* başarısız dripling: müdahale; sert ya da geç kalan müdahale faul olur */
-  const F=EP.foul,I=D.I,pf=F.dribFail*Math.pow(d.a.agr/10,F.agr)*F.t[I.t]*(1.3-F.tkl*d.a.tkl)*F.zone[b];
+  const F=EP.foul,I=D.I,pf=F.dribFail*Math.pow(d.a.agr/10,F.agr)*F.t[I.t]*(1.3-F.tkl*d.a.tkl)*F.zone[b]*(M.yp&&M.yp.includes(d.p.id)?F.booked:1)/* sarı kartlı oyuncu daha dikkatli girer */;
   if(R()<pf){foulEv(M,o,d,b,l,say,E.tr>.3||E.thru);return}
   M.rt[d.p.id]+=EP.rt.win;M.tw[o]++;turnover(M,b,l,d,say)}
 /* ---- faul: serbest vuruş, penaltı, kart, sakatlık ---- */
@@ -552,7 +552,9 @@ function shoot(M,say,kind,assist,ov){
   if(as&&as!==c)M.rt[as.p.id]+=EP.rt.key;
   /* blok, isabet ve gol olasılıkları; toplam gol olasılığı pg'ye eşit */
   const pb=ov?ov.pb:(kind=='pen'||kind=='thru'||head)?0:clamp(S.block0+S.blockK*Math.min(P,2)+(b==2?S.blockEdge:0),.03,S.blockMax);
-  let ot=clamp(S.ot0+S.otK*(sk-10)+(b==3?S.otBox:0)+(head?S.otHead:0)+(kind=='pen'?.35:0),.2,.95),gg=pg/((1-pb)*ot);if(gg>S.maxG){ot=Math.min(.98,pg/((1-pb)*S.maxG));gg=Math.min(S.maxG,pg/((1-pb)*ot))}
+  /* isabet: kaleye yaklaştıkça çerçeveyi bulmak kolaylaşır (yakın mesafede kaçan şutların çoğu kurtarış olur, auta gitmez) */
+  const sd=E.sp?Math.hypot(105-E.sp[0],34-E.sp[1]):kind=='thru'?10:b==3?11:b==2?20:26;
+  let ot=kind=='pen'?clamp(S.ot0+S.otK*(sk-10)+S.otBox+.35,.2,.95):clamp(S.otD0-S.otDK*sd+S.otK*(sk-10)+(head?S.otHead:0)+(kind=='thru'?S.otThru:0),.22,.9),gg=pg/((1-pb)*ot);if(gg>S.maxG){ot=Math.min(.98,pg/((1-pb)*S.maxG));gg=Math.min(S.maxG,pg/((1-pb)*ot))}
   const r=R();let out;
   if(r<pb)out='block';else if(r<pb+(1-pb)*ot)out=R()<gg?'goal':'save';else out=R()<S.post?'post':'miss';
   let pst=null;if(out=='post'){const r2=R();pst=r2<S.postReb?'reb':r2<S.postReb+S.postClr?'clr':'out'}
